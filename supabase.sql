@@ -68,38 +68,38 @@ alter table public.posts enable row level security;
 alter table public.reactions enable row level security;
 
 drop policy if exists xem on public.profiles;
-create policy xem on public.profiles for select to authenticated using (id = auth.uid() or public.quen(id));
+create policy xem on public.profiles for select to authenticated using (id = (select auth.uid()) or public.quen(id));
 drop policy if exists sua on public.profiles;
-create policy sua on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+create policy sua on public.profiles for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 drop policy if exists xem on public.user_data;
-create policy xem on public.user_data for select to authenticated using (user_id = auth.uid());
+create policy xem on public.user_data for select to authenticated using (user_id = (select auth.uid()));
 
 drop policy if exists xem on public.friendships;
 create policy xem on public.friendships for select to authenticated
-  using (auth.uid() in (a, b) and (trang_thai <> 'chan' or nguoi_moi = auth.uid()));
+  using ((select auth.uid()) in (a, b) and (trang_thai <> 'chan' or nguoi_moi = (select auth.uid())));
 
 drop policy if exists xem on public.posts;
 create policy xem on public.posts for select to authenticated
-  using (user_id = auth.uid() or ((cho is null or auth.uid() = any (cho)) and public.la_ban(user_id)));
+  using (user_id = (select auth.uid()) or ((cho is null or (select auth.uid()) = any (cho)) and public.la_ban(user_id)));
 drop policy if exists dang on public.posts;
 create policy dang on public.posts for insert to authenticated
-  with check (user_id = auth.uid() and anh = auth.uid()::text || '/' || id::text || '.jpg');
+  with check (user_id = (select auth.uid()) and anh = (select auth.uid())::text || '/' || id::text || '.jpg');
 drop policy if exists xoa on public.posts;
-create policy xoa on public.posts for delete to authenticated using (user_id = auth.uid());
+create policy xoa on public.posts for delete to authenticated using (user_id = (select auth.uid()));
 
 -- Chỉ người thả và chủ ảnh thấy biểu cảm
 drop policy if exists xem on public.reactions;
 create policy xem on public.reactions for select to authenticated
-  using (user_id = auth.uid() or exists (select 1 from public.posts p where p.id = post_id and p.user_id = auth.uid()));
+  using (user_id = (select auth.uid()) or exists (select 1 from public.posts p where p.id = post_id and p.user_id = (select auth.uid())));
 drop policy if exists tha on public.reactions;
 create policy tha on public.reactions for insert to authenticated
-  with check (user_id = auth.uid() and exists (select 1 from public.posts p where p.id = post_id and p.user_id <> auth.uid()));
+  with check (user_id = (select auth.uid()) and exists (select 1 from public.posts p where p.id = post_id and p.user_id <> (select auth.uid())));
 drop policy if exists doi on public.reactions;
-create policy doi on public.reactions for update to authenticated using (user_id = auth.uid())
-  with check (user_id = auth.uid() and exists (select 1 from public.posts p where p.id = post_id and p.user_id <> auth.uid()));
+create policy doi on public.reactions for update to authenticated using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()) and exists (select 1 from public.posts p where p.id = post_id and p.user_id <> (select auth.uid())));
 drop policy if exists bo on public.reactions;
-create policy bo on public.reactions for delete to authenticated using (user_id = auth.uid());
+create policy bo on public.reactions for delete to authenticated using (user_id = (select auth.uid()));
 
 revoke all on public.profiles, public.user_data, public.friendships, public.posts, public.reactions from anon, authenticated;
 grant select on public.profiles, public.user_data, public.friendships, public.posts, public.reactions to authenticated;
