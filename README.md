@@ -1,5 +1,7 @@
 # Bếp Đài
 
+**Dùng thử:** https://sher30-rgb.github.io/bep-dai/
+
 App lên thực đơn món Đài Loan và các nước cho gia đình: gợi ý bữa trưa và bữa tối, công thức, giỏ đi chợ tính bằng NT$, nhật ký món đã nấu, tài khoản, kết bạn và gửi ảnh món vừa nấu cho bạn bè. Có tiếng Việt, tiếng Hoa phồn thể và tiếng Anh.
 
 Web tĩnh thuần HTML, CSS, JavaScript. Không cần build. Tài khoản, bạn bè và ảnh chạy trên Supabase của bạn. Chưa nối Supabase thì app vẫn chạy, nhưng dữ liệu chỉ nằm trên từng máy.
