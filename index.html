@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bếp Đài</title>
+<meta name="claude:search" content="Ứng dụng lên thực đơn món Đài Loan và món các nước cho gia đình, bố cục kiểu app đặt đồ ăn. Tiếng Việt, tiếng Hoa phồn thể và tiếng Anh. Gợi ý bữa trưa và tối, công thức, giỏ đi chợ tính Đài tệ, nhật ký món đã nấu, tài khoản, kết bạn, gửi ảnh món vừa nấu cho bạn bè xem ngay. Nền kem dịu mắt, nhấn xanh lá xám và bạc hà, đổi được màu nền. Taiwanese meal planner, recipes, cooking log.">
+<meta name="description" content="Thực đơn món Đài Loan và các nước, công thức Việt - Hoa, giỏ đi chợ và nhật ký nấu ăn.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5D7B6F">
+<script>/* Đặt màu nền trước khi vẽ trang để không bị nháy */try{document.documentElement.dataset.nen=JSON.parse(localStorage.getItem("bep-dai-1")).nen||"kem"}catch(e){document.documentElement.dataset.nen="kem"}</script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top"><div class="w">
+  <div class="bar">
+    <a class="logo" href="#hom-nay"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 13q-3-4 0-8M20 13q-3-4 0-8M27 13q-3-4 0-8" fill="none" stroke="#D7F9FA" stroke-width="2.6" stroke-linecap="round"/><path d="M4 18h32q0 12-9 16H13Q4 30 4 18Z" fill="#EAE7D6"/><path d="M8 22h24" stroke="#5D7B6F" stroke-width="2.4" stroke-linecap="round"/></svg><span data-t="app"></span></a>
+    <div class="right"><select id="lang" data-a="ngonngu"><option value="0">Việt</option><option value="1">中文</option><option value="2">EN</option></select><div class="people"><button id="less" data-a="bot">−</button><b id="ppl"></b><button id="more" data-a="them1">+</button></div></div>
+  </div>
+  <label class="search" id="otim"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m16 16 5 5"/></svg><input id="q" type="search" autocomplete="off" data-p="tim" data-a="tim"></label>
+</div></header>
+
+<main class="w">
+  <section id="v-hom-nay">
+    <nav class="cats scroll" id="cats"></nav>
+    <div class="hero">
+      <div class="herotop"><button id="prev" data-a="truoc">‹</button><h1 id="day"></h1><button id="next" data-a="sau">›</button></div>
+      <div class="seg" id="meal" role="group"></div>
+      <button class="p xx" id="rand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.500"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></svg><span data-t="ngau"></span></button>
+      <label class="quenha"><span data-t="q_uutien"></span><select id="que"></select></label>
+      <div id="tray"></div>
+    </div>
+    <div class="order">
+      <ul id="slots"></ul>
+      <p class="sum"><span class="big" id="cost"></span><small id="per"></small></p>
+      <div class="two"><button class="p" id="buyday" data-t="muangay"></button><button id="cooked"></button><button data-chup data-t="kk_khoe"></button></div>
+    </div>
+    <div id="plan">
+      <div class="head"><h2 data-t="thucdon"></h2><button id="mix" class="xx"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.500"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></svg><span data-t="xao"></span></button></div>
+      <div class="chips" id="range"></div>
+      <p class="total"><span class="big" id="plansum"></span> <small id="planper"></small></p>
+      <div id="days" class="scroll"></div>
+      <details class="box" id="opts"><summary><span data-t="angi"></span><small id="optnow"></small></summary>
+        <p class="lb" data-t="chedo"></p><div class="chips" id="diet"></div>
+        <p class="lb" data-t="khongan"></p><div class="chips" id="no"></div>
+        <p class="lb" data-t="amthuc"></p><div class="chips" id="qg"></div>
+        <p class="s" id="dietnote" data-t="notechay"></p>
+        <p class="s" data-t="notediung"></p>
+      </details>
+    </div>
+    <div id="rows"></div>
+  </section>
+
+  <section id="v-mon-an" hidden>
+    <h1 data-t="monan"></h1>
+    <div class="chips scroll" id="types"></div>
+    <div class="chips scroll" id="lands"></div>
+    <p class="s" id="found"></p>
+    <div class="grid" id="list"></div>
+  </section>
+
+  <section id="v-di-cho" hidden>
+    <h1 data-t="gio"></h1>
+    <p class="lb" data-t="muatu"></p>
+    <div class="chips" id="span"></div>
+    <div id="extra"></div>
+    <div id="buy"></div>
+    <p class="total"><span class="big" id="bsum"></span><small id="bleft"></small></p>
+    <div class="two"><button class="p" data-copy="0" data-t="chepvi"></button><button data-copy="1" data-t="chephoa"></button><button data-copy="2" data-t="chepanh"></button></div>
+    <h2 data-t="cattu"></h2>
+    <ul class="tips"><li data-t="t1"></li><li data-t="t2"></li><li data-t="t3"></li><li data-t="t4"></li><li data-t="t5"></li></ul>
+  </section>
+
+  <section id="v-khoanh-khac" hidden>
+    <div class="cam trang" id="cam">
+      <div class="tren" id="ktren"></div>
+      <div class="khung" id="khung">
+        <video id="kvideo" playsinline muted hidden></video>
+        <img id="kimg" alt="" hidden>
+        <div id="kcho"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20h11l5-7h16l5 7h11v32H8z"/><circle cx="32" cy="35" r="10"/></svg><p id="kmsg"></p><label class="up" id="kmay" hidden><span data-t="kk_app"></span><input type="file" id="kchup" accept="image/*" capture="environment"></label></div>
+        <input id="kchu" maxlength="60" data-p="kk_chu" data-a="kk_chu" hidden>
+      </div>
+      <div class="nutcam" id="knut">
+        <label class="tron" data-a="kk_thuvien"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01"/></svg><input type="file" id="kfile" accept="image/*" data-a="kk_thuvien"></label>
+        <button id="kbam" class="bam" data-a="kk_bam"></button>
+        <button id="klat" class="tron" data-a="kk_lat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-4l2 2M20 4v4h-4M20 14a8 8 0 0 1-14 4l-2-2M4 20v-4h4"/></svg></button>
+      </div>
+      <div id="kluu" hidden>
+        <div id="kai"></div>
+        <label class="lb" for="kmon" data-t="kk_mon"></label><select id="kmon"></select>
+        <div class="two gap"><button id="kbo" data-t="kk_lai"></button><button class="p" id="kok"></button></div>
+      </div>
+      <button id="kxuong" hidden></button>
+    </div>
+    <div id="tin"></div>
+    <div id="khoalbum"><h2 data-t="tin_cu"></h2><div id="album"></div><p class="s gap" data-t="kk_note"></p></div>
+  </section>
+
+  <section id="v-cua-toi" hidden>
+    <h1 data-t="cuatoi"></h1>
+    <div id="thetk"></div>
+    <div class="stats" id="stats"></div>
+    <h2 data-t="maunen"></h2><div class="chips nen" id="nen"></div>
+    <h2 data-t="thuonglam"></h2><div id="often"></div>
+    <h2 data-t="nhatky"></h2><div id="log"></div>
+    <h2 data-t="yeuthich"></h2><div id="fav"></div>
+    <a class="link" href="#gia"><span data-t="gianl"></span><span>›</span></a>
+    <details class="box gap"><summary data-t="saoluu"></summary>
+      <p class="s" id="slnote"></p>
+      <div class="two"><button class="p" id="save" data-t="taive"></button><button id="copyall" data-t="chepdl"></button></div>
+      <p class="lb" data-t="khoiphuc"></p>
+      <textarea id="paste" rows="4" data-p="dandl" data-a="dandl"></textarea>
+      <label class="s file"><span data-t="chontep"></span><input type="file" id="file" accept=".json,application/json"></label>
+      <button id="load" data-t="khoiphuc"></button>
+    </details>
+    <p class="s gap"><a class="nho" href="nguon-anh.html" target="_blank" rel="noopener" data-t="giayphep"></a> · <a class="nho" href="rieng-tu.html" target="_blank" rel="noopener" data-t="rt"></a></p>
+  </section>
+
+  <section id="v-gia" hidden>
+    <h1 data-t="gianl"></h1>
+    <p class="s" data-t="gianote"></p>
+    <div id="prices"></div>
+    <button id="reset" data-t="bogia"></button>
+  </section>
+</main>
+
+<a class="cart" id="cart" href="#di-cho" hidden></a>
+
+<nav class="tabs" id="tabs">
+  <a href="#hom-nay"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span data-t="homnay"></span></a>
+  <a href="#mon-an"><svg viewBox="0 0 24 24"><path d="M3 11h18q0 7-5 9H8q-5-2-5-9ZM9 7q-2-2 0-4M15 7q-2-2 0-4"/></svg><span data-t="monan"></span></a>
+  <a href="#khoanh-khac" id="tabanh"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg><span data-t="kk_tab"></span></a>
+  <a href="#di-cho"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8q0-5 3-5t3 5"/></svg><span data-t="dicho"></span></a>
+  <a href="#cua-toi"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20q1-6 8-6t8 6z"/></svg><span data-t="cuatoi"></span></a>
+</nav>
+
+<dialog id="sheet" aria-labelledby="sname"><div id="sbody"></div><div class="sbar"><div class="step"><button id="qless" data-a="botphan">−</button><b id="qty"></b><button id="qmore" data-a="themphan">+</button></div><button class="p" id="add"></button></div></dialog>
+<dialog id="to" aria-labelledby="toten"><div id="tobody"></div></dialog>
+<dialog id="tk" aria-labelledby="tktieu"><div id="tkbody"></div></dialog>
+<div id="toast" role="status" hidden><span></span><button data-t="hoantac"></button></div>
+
+<script src="data.js"></script>
+<script src="the-gioi.js"></script>
+<script src="chau-a.js"></script>
+<script src="tieng-hoa.js"></script>
+<script src="tieng-anh.js"></script>
+<script src="anh.js"></script>
+<script src="ve.js"></script>
+<script src="cau-hinh.js"></script>
+<script src="mang.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
