@@ -13,8 +13,11 @@
 
   // ---- Dữ liệu người dùng: tất cả nằm trong S, lưu ở localStorage ----
   // nk là nhật ký nấu ăn: { id món, ng ngày, b bữa (0 trưa, 1 tối), s số sao, g ghi chú }
-  const S0 = { nn: 0, que: '', nen: 'kem', bd: nay(), n: 4, sw: {}, on: {}, no: [], bqg: [], chay: 0, cay: 0, seed: 1, gia: {}, gio: {}, tick: {}, tim: [], nk: [], span: 1, xem: 7 };
+  const S0 = { nn: 0, que: '', nen: 'kem', bd: nay(), n: 4, sw: {}, on: {}, no: [], bqg: [], chay: 0, cay: 0, seed: 1, gia: {}, gio: {}, tick: {}, tim: [], nk: [], chi: [], ns: 0, span: 1, xem: 7 };
+  // chi là sổ chi tiêu: { id, ng ngày, t số tiền, m mục (MUC), g ghi chú }. ns là ngân sách mỗi tháng, 0 là không đặt
+  const MUC = ['cho', 'ngoai', 'uong', 'do', 'khac'];
   const moi = () => JSON.parse(JSON.stringify(S0));
+  const maMoi = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   // Bỏ mọi thứ sai kiểu, để dữ liệu cũ hoặc bản sao lưu hỏng không làm app chết
   function lam(o) {
     const s = moi(), num = (x, a, b, c) => Number.isFinite(x) ? Math.min(b, Math.max(a, Math.round(x))) : c, loc = (x, f) => Object.fromEntries(Object.entries(x && typeof x == 'object' && !Array.isArray(x) ? x : {}).filter(([k, v]) => f(k, v)));
@@ -29,6 +32,8 @@
     s.no = ds(o.no).filter(k => CHU['n_' + k]); s.bqg = ds(o.bqg).filter(k => NUOC[k]); if (s.bqg.length >= Object.keys(NUOC).length) s.bqg = [];
     s.tim = [...new Set(ds(o.tim).filter(k => M[k]))];
     s.nk = ds(o.nk).filter(x => x && M[x.id] && dung(x.ng)).map(x => ({ id: x.id, ng: x.ng, b: x.b ? 1 : 0, s: num(x.s, 0, 5, 0), g: String(x.g || '').slice(0, 200) }));
+    s.chi = ds(o.chi).filter(x => x && dung(x.ng) && x.t > 0 && x.t < 1e8 && Number.isFinite(x.t)).map(x => ({ id: String(x.id || maMoi()).slice(0, 24), ng: x.ng, t: Math.round(x.t), m: MUC.includes(x.m) ? x.m : 'khac', g: String(x.g || '').slice(0, 200) }));
+    s.ns = num(o.ns, 0, 1e8, 0);
     return s;
   }
   let S = moi();
@@ -58,6 +63,10 @@
   const tach = s => s ? s.split(' ').map(x => { const m = x.match(/^([a-z]+)([\d.]+)$/); return [m[1], +m[2]]; }) : [];
   const nt = x => 'NT$' + sl(Math.round(x));
   const gia1 = k => S.gia[k] ?? NL[k][2];
+  // Đọc số người dùng gõ: "1.200", "1,200" là nghìn, "6.5", "6,5" là số lẻ
+  const docSo = s => { s = String(s).replace(/[^\d.,]/g, ''); s = /^\d{1,3}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, '') : s.replace(',', '.'); const v = parseFloat(s); return v > 0 ? v : 0; };
+  const le = x => Math.round(x * 100) / 100;
+  const datGia = (k, v) => { v = le(v); if (v > 0 && v < 1e6 && v != NL[k][2]) S.gia[k] = v; else delete S.gia[k]; };
   const tron = (k, q) => { const u = NL[k][3]; return u == 'kg' ? Math.max(5, q < 50 ? Math.round(q / 5) * 5 : Math.round(q / 10) * 10) : u == 'bó' ? Math.max(.5, Math.ceil(q * 2 - .01) / 2) : Math.ceil(q - .01); };
   const tien = (k, a) => Math.round(gia1(k) * (NL[k][3] == 'kg' ? a / 1000 : a));
   const luong = (k, a, n = S.nn) => { const u = x => { const s = dvi(x, n); return n == 2 && a > 1 && !['kg', 'g'].includes(s) ? s + (/x|ch$/.test(s) ? 'es' : 's') : s; }, f = x => x.toLocaleString(MIEN[n]); return NL[k][3] == 'kg' ? (a >= 1000 ? f(a / 1000) + ' ' + u('kg') : a + ' ' + u('g')) : f(a) + ' ' + u(NL[k][3]); };
@@ -172,7 +181,7 @@
   // ---- Mảnh giao diện ----
   const TIM = '<svg viewBox="0 0 24 24"><path d="M12 20.500S3 15 3 8.800A4.800 4.800 0 0 1 12 6.500a4.800 4.800 0 0 1 9 2.300C21 15 12 20.500 12 20.500Z"/></svg>';
   const tim = m => `<button class="heart" data-tim="${m.id}" aria-pressed="${S.tim.includes(m.id)}" aria-label="${c('yeuthich')}: ${ten(m)}">${TIM}</button>`;
-  const the = m => `<article class="c"><button class="go" data-mon="${m.id}"><span class="im">${anh(m)}</span><b>${ten(m)}</b><small lang="${LG()}">${phu(m)}</small><span class="mt">${c('phut', m.ph)} · <strong>${nt(giaMon(m) / S.n)}</strong>${c('motnguoi')}</span></button>${m.qg != 'tw' ? `<span class="tag">${tNuoc(m.qg)}</span>` : laChay(m) && m.t != 'x' ? `<span class="tag">${c('chay')}</span>` : ''}${tim(m)}</article>`;
+  const the = m => `<article class="c"><button class="go" data-mon="${m.id}"><span class="im">${anh(m)}</span><b>${ten(m)}</b><small lang="${LG()}">${phu(m)}</small><span class="mt"><span><strong>${nt(giaMon(m) / S.n)}</strong>${c('motnguoi')}</span><span>${c('phut', m.ph)}</span></span></button>${m.qg != 'tw' ? `<span class="tag">${tNuoc(m.qg)}</span>` : laChay(m) && m.t != 'x' ? `<span class="tag">${c('chay')}</span>` : ''}${tim(m)}</article>`;
   const nut = (a, k, on, chu) => `<button data-${a}="${k}" aria-pressed="${!!on}">${chu}</button>`;
   const LOC = [['', 'tatca', '', () => 1], ['com', 'ancom', 'ga-ba-ly', m => m.t == 'm' && !m.to], ['to', 'to', 'mi-bo', m => m.t == 'm' && m.to], ['nuoc', 'nuockhac', 'bibimbap', m => m.qg != 'tw'], ['s', 'l_s', 'canh-chua-cay', m => m.t == 's'], ['g', 'l_g', 'trung-ca-chua', m => m.t == 'g'], ['r', 'rau', 'dua-leo-dap', m => m.t == 'r'], ['chay', 'chay', 'dau-hu-kho', m => laChay(m) && m.t != 'x'], ['nhanh', 'nhanh', 'bo-xao-hanh', m => m.ph < 20 && m.t != 'x'], ['x', 'l_x', 'cam', m => m.t == 'x'], ['tim', 'yeuthich', '', m => S.tim.includes(m.id)]];
 
@@ -186,7 +195,7 @@
     $('slots').innerHTML = TT.map(t => {
       const m = o[t], L = c('l_' + t); if (!m) return `<li class="off"><span></span><span></span><span>${c('khonghop', L)}</span></li>`;
       const v = bat(D0, B0, t);
-      return `<li class="${v ? '' : 'off'}"><input type="checkbox" id="o-${t}" data-o="${t}" ${v ? 'checked' : ''} aria-label="${ten(m)}"><button class="th" data-mon="${m.id}" tabindex="-1" aria-hidden="true">${anh(m, 250)}</button><button class="nm" data-mon="${m.id}"><b>${ten(m)}</b><small>${L} · ${nt(giaMon(m))} · ${kcal(m)} kcal</small></button>${v ? `<span class="sw">${c('doi')}<select id="sw-${t}" data-sw="${t}" aria-label="${c('doi')} ${L}"><option value="">${c('chonkhac')}</option>${queTruoc(MON).filter(x => x.t == t && hop(x) && x != m).map(x => `<option value="${x.id}">${ten(x)} · ${nt(giaMon(x))}</option>`).join('')}</select></span>` : ''}</li>`;
+      return `<li class="${v ? '' : 'off'}"><input type="checkbox" id="o-${t}" data-o="${t}" ${v ? 'checked' : ''} aria-label="${ten(m)}"><button class="th" data-mon="${m.id}" tabindex="-1" aria-hidden="true">${anh(m, 250)}</button><button class="nm" data-mon="${m.id}"><b>${ten(m)}</b><small class="y1"><span>${L}</span><span>${nt(giaMon(m))}</span><span>${kcal(m)} kcal</span></small></button>${v ? `<span class="sw">${c('doi')}<select id="sw-${t}" data-sw="${t}" aria-label="${c('doi')} ${L}"><option value="">${c('chonkhac')}</option>${queTruoc(MON).filter(x => x.t == t && hop(x) && x != m).map(x => `<option value="${x.id}">${ten(x)} · ${nt(giaMon(x))}</option>`).join('')}</select></span>` : ''}</li>`;
     }).join('');
     veThucDon();
     const g = giaBua(D0, B0), ng = iso(ngay(D0)), xongRoi = ds.length && ds.every(m => S.nk.some(x => x.id == m.id && x.ng == ng && x.b == B0));
@@ -222,21 +231,78 @@
     $('days').innerHTML = ds.map(d => `<div class="d ${d == a ? 'now' : ''}"><header><span>${tenNgay(d)}</span><span>${nt(giaNgay(d))}</span></header>${[0, 1].map(b => { const l = bua(d, b); return `<button data-mo="${d}-${b}"><span>${l[0] ? anh(l[0], 250) : hinh(COM)}</span><div><small>${c(b ? 'toi' : 'trua')}</small><b>${l[0] ? ten(l[0]) : c('com')}</b>${l.slice(1).map(ten).join(PHAY())}</div></button>`; }).join('')}</div>`).join('');
   }
 
-  let hang = [];
+  let hang = [], suaGia = '';
+  // Một dòng trong giỏ. Bấm vào giá thì mở ô sửa ngay bên dưới
+  function dongMua({ k, a, p }, t) {
+    const mo = suaGia == k, d = dv(NL[k][3]);
+    return `<div class="ln mua ${S.tick[t] ? 'roi' : ''}"><input type="checkbox" id="b-${k}" data-tick="${t}" ${S.tick[t] ? 'checked' : ''}><label for="b-${k}">${tNL(k)}<small lang="${LG()}">${tNL(k, P())}</small></label><b>${luong(k, a)}</b><button class="gia ${S.gia[k] != null ? 'minh' : ''}" id="g1-${k}" data-suagia="${k}" aria-expanded="${mo}" aria-label="${c('dc_sua')}: ${tNL(k)}, ${nt(p)}">${nt(p)}<small>${sl(le(gia1(k)))}/${d}</small></button>${mo ? `<form class="sg" data-sg="${k}" data-a="${a}"><label><span>${c('dc_moi', d)}</span><span class="tien">NT$<input id="sg1" inputmode="decimal" maxlength="9" autocomplete="off" value="${le(gia1(k))}"></span></label><label><span>${c('dc_tra', luong(k, a))}</span><span class="tien">NT$<input id="sg2" inputmode="decimal" maxlength="9" autocomplete="off" value="${p}"></span></label><div class="two"><button class="p">${c('kk_luu')}</button>${S.gia[k] != null ? `<button type="button" data-giagoc="${k}">${c('dc_goc', sl(NL[k][2]))}</button>` : ''}</div></form>` : ''}</div>`;
+  }
   function veGio() {
     hang = gioHang();
     const ds = Object.entries(S.gio), kt = k => iso(ngay(D0)) + '/' + S.span + '/' + k;
     $('span').innerHTML = [0, 1, 3, 7].map(n => nut('span', n, S.span == n, n ? c('ngay', n) : c('khongmua'))).join('');
     $('extra').innerHTML = ds.length ? `<h2>${c('themrieng')}</h2>${ds.map(([id, n]) => `<div class="ex"><button class="th" data-mon="${id}" aria-label="${ten(M[id])}">${anh(M[id], 250)}</button><div><b>${ten(M[id])}</b><small style="display:block">${c('phan', n)}${hop(M[id]) ? '' : c('cothukhongan')}</small></div><div class="step"><button data-bot="${id}" aria-label="${c('botphan')}: ${ten(M[id])}">−</button><b>${n}</b><button data-them="${id}" aria-label="${c('themphan')}: ${ten(M[id])}">+</button></div></div>`).join('')}` : '';
-    $('buy').innerHTML = hang.length ? NHOM.map((_, i) => { const l = hang.filter(x => NL[x.k][4] == i); return l.length ? `<div><h3>${c('nhom' + i)}</h3>${l.map(x => `<label class="ln"><input type="checkbox" id="b-${x.k}" data-tick="${kt(x.k)}" ${S.tick[kt(x.k)] ? 'checked' : ''}><span>${tNL(x.k)}<small lang="${LG()}">${tNL(x.k, P())}</small></span><b>${luong(x.k, x.a)}</b><span>${nt(x.p)}</span></label>`).join('')}</div>` : ''; }).join('') : `<p class="none">${c('giotrong')}</p>`;
+    $('buy').innerHTML = hang.length ? NHOM.map((_, i) => { const l = hang.filter(x => NL[x.k][4] == i); return l.length ? `<div><h3>${c('nhom' + i)}</h3>${l.map(x => dongMua(x, kt(x.k))).join('')}</div>` : ''; }).join('') : `<p class="none">${c('giotrong')}</p>`;
     const con = hang.filter(x => !S.tick[kt(x.k)]);
-    $('bsum').textContent = nt(tong(hang));
-    $('bleft').textContent = hang.length ? (con.length ? c('conlai', con.length, nt(tong(con))) : c('muadu')) + (S.span ? c('tungay', dm(ngay(D0)), dm(ngay(D0 + S.span - 1)), S.n) : '') : '';
+    $('bsum').textContent = nt(tong(hang)); $('suanote').hidden = !hang.length;
+    // tick: 1 là đã mua, 2 là đã mua và đã ghi vào sổ chi tiêu
+    const mua = hang.filter(x => S.tick[kt(x.k)]), chua = mua.filter(x => S.tick[kt(x.k)] != 2);
+    $('tiendo').hidden = !hang.length; $('tdchu').textContent = c('dc_tiendo', mua.length, hang.length); $('tdtien').textContent = nt(tong(hang)); $('tdbar').style.width = hang.length ? mua.length / hang.length * 100 + '%' : 0;
+    $('bmua').textContent = !hang.length ? '' : chua.length ? c('dc_mua', chua.length, nt(tong(chua))) : c(mua.length ? 'dc_daghi' : 'dc_tick');
+    $('ghiso').hidden = !hang.length; $('ghiso').disabled = !chua.length; $('ghiso').textContent = c('dc_ghi') + (chua.length ? ' · ' + nt(tong(chua)) : '');
+    $('bleft').textContent = hang.length ? (con.length ? c('conlai', con.length, nt(tong(con))) : c('muadu')) + (S.span ? (S.span == 1 ? c('chongay', dm(ngay(D0)), S.n) : c('tungay', dm(ngay(D0)), dm(ngay(D0 + S.span - 1)), S.n)) : '') : '';
   }
+
+  function ghiCho() {
+    const kt = k => iso(ngay(D0)) + '/' + S.span + '/' + k, l = hang.filter(x => S.tick[kt(x.k)] && S.tick[kt(x.k)] != 2); if (!l.length) return;
+    const cu = [S.chi, { ...S.tick }], t = tong(l), g = l.slice(0, 4).map(x => tNL(x.k)).join(PHAY()) + (l.length > 4 ? ' +' + (l.length - 4) : '');
+    S.chi = [...S.chi, { id: maMoi(), ng: nay(), t, m: 'cho', g: g.slice(0, 200) }]; l.forEach(x => S.tick[kt(x.k)] = 2);
+    xong(c('ct_daghi', nt(t)), () => [S.chi, S.tick] = cu);
+  }
+
+  // ---- Sổ chi tiêu ----
+  let thangXem = nay().slice(0, 7), suaChi = '', mucChon = 'cho';
+  const doiThang = (t, n) => { const [a, b] = t.split('-').map(Number); return iso(new Date(a, b - 1 + n, 1)).slice(0, 7); };
+  const tenThang = t => { const [a, b] = t.split('-').map(Number); return S.nn == 2 ? new Date(a, b - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : S.nn ? `${a}年${b}月` : `Tháng ${b}/${a}`; };
+  const cong = l => l.reduce((s, x) => s + x.t, 0);
+  function veChi() {
+    const l = S.chi.filter(x => x.ng.startsWith(thangXem)), t = cong(l), nayT = nay().slice(0, 7), la = thangXem == nayT;
+    // So với cùng số ngày của tháng trước, để đầu tháng không bị so lệch
+    const tr = doiThang(thangXem, -1), het = la ? nay().slice(8) : '31', trc = cong(S.chi.filter(x => x.ng.startsWith(tr) && x.ng.slice(8) <= het)), ch = t - trc;
+    $('cthang').textContent = tenThang(thangXem); $('csau').disabled = thangXem >= nayT; $('ctong').textContent = nt(t);
+    $('css').textContent = !l.length ? c('ct_trongthang') : trc ? c(ch > 0 ? 'ct_hon' : ch < 0 ? 'ct_kem' : 'ct_bang', nt(Math.abs(ch))) : c('ct_khoan', l.length);
+    const ns = S.ns, qua = ns && t > ns; $('cthanh').hidden = !ns; $('cthanh').classList.toggle('qua', !!qua); $('cthanh').firstElementChild.style.width = ns ? Math.min(100, t / ns * 100) + '%' : 0;
+    const [y, m] = thangXem.split('-').map(Number), conNgay = new Date(y, m, 0).getDate() - new Date().getDate() + 1;
+    $('cns').textContent = !ns ? '' : qua ? c('ct_qua', nt(t - ns)) : c('ct_con', nt(ns - t)) + (la ? c('ct_moingay', nt((ns - t) / conNgay)) : '');
+    if (document.activeElement != $('ns')) $('ns').value = ns ? sl(ns) : '';
+    const muc = MUC.map(k => [k, cong(l.filter(x => x.m == k))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+    $('cphan').innerHTML = muc.length ? `<h2>${c('ct_vao')}</h2><div class="khoi">${muc.map(([k, v]) => `<div class="mucc"><span>${c('m_' + k)}</span><b>${nt(v)}</b><small>${Math.round(v / t * 100)}%</small><span class="bar2"><i style="width:${v / muc[0][1] * 100}%"></i></span></div>`).join('')}</div>` : '';
+    const theoNgay = {}; [...l].sort((a, b) => a.ng < b.ng ? 1 : a.ng > b.ng ? -1 : 0).forEach(x => (theoNgay[x.ng] ||= []).unshift(x));
+    $('clist').innerHTML = Object.entries(theoNgay).map(([n, a]) => `<div class="khoi"><h3><span>${n == nay() ? c('homnay') : THU[S.nn][tuISO(n).getDay()]} ${dm(tuISO(n))}</span><span>${nt(cong(a))}</span></h3>${a.map(x => `<button class="khoan" data-chi="${esc(x.id)}" aria-pressed="${suaChi == x.id}"><span><b>${c('m_' + x.m)}</b>${x.g ? `<small>${esc(x.g)}</small>` : ''}</span><b>${nt(x.t)}</b></button>`).join('')}</div>`).join('') || `<p class="s">${c('ct_trong')}</p>`;
+    veMuc();
+  }
+  function veMuc() {
+    $('cmuc').innerHTML = MUC.map(k => nut('muc', k, mucChon == k, c('m_' + k))).join(''); $('cmuc').querySelectorAll('button').forEach(b => b.type = 'button');
+    $('cftieu').textContent = c(suaChi ? 'ct_sua' : 'ct_them'); $('cluu').textContent = c(suaChi ? 'kk_luu' : 'ct_ghiso'); $('cbo').hidden = $('cxoa').hidden = !suaChi;
+    $('cngay').max = nay(); if (!$('cngay').value) $('cngay').value = nay();
+  }
+  function datForm(x) { suaChi = x?.id || ''; mucChon = x?.m || 'cho'; $('ctien').value = x ? x.t : ''; $('cghi').value = x?.g || ''; $('cngay').value = x?.ng || nay(); }
+  $('ctruoc').onclick = () => { thangXem = doiThang(thangXem, -1); veChi(); };
+  $('csau').onclick = () => { thangXem = doiThang(thangXem, 1); veChi(); };
+  $('ns').onchange = e => { S.ns = Math.min(1e8, Math.round(docSo(e.target.value))); luu(); veChi(); e.target.value = S.ns ? sl(S.ns) : ''; };
+  $('cform').onsubmit = e => {
+    e.preventDefault(); const t = Math.round(docSo($('ctien').value)), ng = $('cngay').value; if (!t || t >= 1e8) { $('ctien').focus(); return bao(c('ct_saitien')); } if (!dung(ng) || ng > nay()) return bao(c('ct_saingay'));
+    const cu = S.chi, x = { id: suaChi || maMoi(), ng, t, m: mucChon, g: $('cghi').value.trim() }, sua = suaChi && cu.some(y => y.id == suaChi);
+    S.chi = sua ? cu.map(y => y.id == x.id ? x : y) : [...cu, x]; thangXem = ng.slice(0, 7); datForm(); document.activeElement?.blur?.(); xong(c(sua ? 'tk_dadoi' : 'ct_daghi', nt(t)), () => S.chi = cu);
+  };
+  $('cbo').onclick = () => { datForm(); veChi(); };
+  $('cxoa').onclick = () => { const cu = S.chi; S.chi = cu.filter(x => x.id != suaChi); datForm(); xong(c('ct_daxoa'), () => S.chi = cu); };
+  $('ghiso').onclick = ghiCho;
 
   function veCuaToi() {
     const th = nay().slice(0, 7), tl = thuong(), max = tl[0]?.n || 1, nk = [...S.nk].map((x, i) => [x, i]).sort((a, b) => a[0].ng == b[0].ng ? b[0].b - a[0].b || a[1] - b[1] : a[0].ng < b[0].ng ? 1 : -1);
     $('stats').innerHTML = [[S.nk.length, 'solan'], [new Set(S.nk.map(x => x.id)).size, 'somonkhac'], [S.nk.filter(x => x.ng.startsWith(th)).length, 'thangnay']].map(([n, k]) => `<div><b>${n}</b><small>${c(k)}</small></div>`).join('');
+    $('ctthang').textContent = nt(cong(S.chi.filter(x => x.ng.startsWith(th)))) + ' ' + c('ct_nay');
     $('nen').innerHTML = Object.keys(NEN).map(k => nut('nen', k, S.nen == k, `<i style="background:${NEN[k]}"></i>${c('nen_' + k)}`)).join('');
     const tam = m => `<button class="th" data-mon="${m.id}" tabindex="-1" aria-hidden="true">${anh(m, 250)}</button>`;
     $('often').innerHTML = tl.slice(0, 8).map(x => `<div class="lg">${tam(x.m)}<button class="nm" data-mon="${x.m.id}"><b>${ten(x.m)}</b><small>${c('lancuoi', dm(tuISO(x.ng)))}</small><span class="bar2" style="display:block"><i style="width:${x.n / max * 100}%"></i></span></button><b>${c('lan', x.n)}</b></div>`).join('') || `<p class="s">${c('chuathuong')}</p>`;
@@ -364,7 +430,7 @@
   // ---- Tài khoản ----
   const chuDau = t => esc([...String(t || '?')][0].toUpperCase()), av = (t, id = '') => `<span class="av" style="--h:${[...id].reduce((a, k) => a * 31 + k.charCodeAt(0) >>> 0, 7) % 5}" aria-hidden="true">${chuDau(t)}</span>`;
   const banToi = () => T.ban.filter(x => x.trang_thai == 'ban'), loiMoi = () => T.ban.filter(x => x.trang_thai == 'cho' && !x.toi_moi);
-  const loiGi = e => { const k = e?.code || '', m = e?.message || ''; return m == 'chua_noi' ? 'e_chuanoi' : k == 'captcha_failed' || m == 'e_cap' ? 'e_cap' : /sending .*email/i.test(m) ? 'e_thu' : k == 'invalid_credentials' ? 'e_sai' : /already_exists/.test(k) ? 'e_co' : k == 'weak_password' ? 'e_mk' : k == 'same_password' ? 'e_mkcu' : /email_address/.test(k) ? 'e_email' : k == 'email_not_confirmed' ? 'e_xn' : /rate_limit/.test(k) || m == 'qua_nhieu' ? 'e_nhieu' : m == 'e_un' || m == 'e_unsai' ? m : 'e_mang'; };
+  const loiGi = e => { const k = e?.code || '', m = e?.message || ''; return m == 'chua_noi' ? 'e_chuanoi' : k == 'captcha_failed' || m == 'e_cap' ? 'e_cap' : /sending .*email/i.test(m) ? 'e_thu' : k == 'invalid_credentials' ? 'e_sai' : /already_exists/.test(k) ? 'e_co' : k == 'weak_password' ? 'e_mk' : k == 'same_password' ? 'e_mkcu' : /email_address/.test(k) || (k == 'validation_failed' && /email/i.test(m)) ? 'e_email' : k == 'email_not_confirmed' ? 'e_xn' : /rate_limit/.test(k) || m == 'qua_nhieu' ? 'e_nhieu' : m == 'e_un' || m == 'e_unsai' ? m : k || e?.status > 0 ? 'e_may' : 'e_mang'; };
   let dangRa = false;
   async function suKien(e, u) {
     if (e == 'PASSWORD_RECOVERY') { moTK('mkmoi'); }
@@ -377,7 +443,7 @@
     if (moiTu && T.toi && !$('tk').open) moTK('ban');
   }
   // Gộp hai bản: lấy cài đặt của bản a, nhật ký và yêu thích của cả hai
-  const gop = (a, b) => { const k = x => x.id + x.ng + x.b, co = new Set(a.nk.map(k)); return { ...a, nk: [...a.nk, ...b.nk.filter(x => !co.has(k(x)))], tim: [...new Set([...a.tim, ...b.tim])] }; };
+  const gop = (a, b) => { const k = x => x.id + x.ng + x.b, co = new Set(a.nk.map(k)); return { ...a, nk: [...a.nk, ...b.nk.filter(x => !co.has(k(x)))], tim: [...new Set([...a.tim, ...b.tim])], chi: [...a.chi, ...b.chi.filter(x => !a.chi.some(y => y.id == x.id))], ns: a.ns || b.ns }; };
   let chuoiDB = Promise.resolve(), dbDang = 0; const trangDB = () => { const e = $('tkdb'); if (e) e.textContent = c(dbDang ? 'tk_dangluu' : DM.ban ? 'tk_chualuu' : 'tk_daluu'); };
   const thay = s => { S = lam(s); ghiMay(KEY, S); xoaBo(); D0 = homNay(); chu(); ve(); if ($('sheet').open) veSheet(); };
   const dongBo = () => chuoiDB = chuoiDB.then(async () => {
@@ -387,9 +453,9 @@
         const r = await MANG.taiDL(); if (T.toi?.id != uid) return false;
         if (DM.uid != uid) {
           const khach = !DM.uid; DM = { uid, moc: r?.updated_at || null, ban: r ? 0 : 1 };
-          if (r) { const cu = lam(r.data), g = khach ? gop(cu, S) : cu; DM.ban = g.nk.length != cu.nk.length || g.tim.length != cu.tim.length ? 1 : 0; thay(g); } else if (!khach) thay({ ...moi(), nn: S.nn, nen: S.nen });
+          if (r) { const cu = lam(r.data), g = khach ? gop(cu, S) : cu; DM.ban = g.nk.length != cu.nk.length || g.tim.length != cu.tim.length || g.chi.length != cu.chi.length || g.ns != cu.ns ? 1 : 0; thay(g); } else if (!khach) thay({ ...moi(), nn: S.nn, nen: S.nen });
         } else if (r && r.updated_at != DM.moc) {
-          if (!DM.ban && document.activeElement?.matches?.('#log input, textarea')) return true;
+          if (!DM.ban && document.activeElement?.matches?.('#log input, textarea, #cform input, #ns, .sg input')) return true;
           thay(DM.ban ? gop(S, lam(r.data)) : r.data); DM.moc = r.updated_at;
         } else if (!r) { DM.moc = null; DM.ban = 1; }
         ghiMay(KDM, DM); if (!DM.ban) return true;
@@ -399,7 +465,7 @@
     } catch (e) { clearTimeout(henDB); henDB = setTimeout(() => dongBo(), 3e4); } finally { dbDang = 0; trangDB(); }
     return false;
   });
-  function sachMay() { DM = { uid: '', moc: null, ban: 0 }; ghiMay(KDM, DM); clearTimeout(henDB); S = lam({ nn: S.nn, nen: S.nen }); ghiMay(KEY, S); xoaBo(); D0 = homNay(); }
+  function sachMay() { DM = { uid: '', moc: null, ban: 0 }; ghiMay(KDM, DM); clearTimeout(henDB); S = lam({ nn: S.nn, nen: S.nen }); ghiMay(KEY, S); xoaBo(); D0 = homNay(); datForm(); veChi(); }
   async function raTK(b) {
     if (!b.dataset.chac && !await dongBo() && DM.ban) { b.dataset.chac = 1; return bao(c('tk_rahoi')); }
     dangRa = true; try { await MANG.dangXuat(); } catch (e) { } dangRa = false; T.toi = null; T.ban = []; TIN = []; chonAi = null; tinAi = ''; if (nhap) datNhap(null); sachMay(); $('tk').close(); ve(); bao(c('tk_dara'));
@@ -530,13 +596,13 @@
   addEventListener('online', () => { dongBo(); taiTin(); });
 
   // ---- Điều hướng ----
-  const V = { 'hom-nay': veHomNay, 'mon-an': veMon, 'khoanh-khac': () => { veKhoanh(); veTin(); }, 'di-cho': veGio, 'cua-toi': veCuaToi, 'gia': veGia };
+  const V = { 'hom-nay': veHomNay, 'mon-an': veMon, 'khoanh-khac': () => { veKhoanh(); veTin(); }, 'di-cho': veGio, 'chi-tieu': veChi, 'cua-toi': veCuaToi, 'gia': veGia };
   const xemNao = () => V[location.hash.slice(1)] ? location.hash.slice(1) : 'hom-nay';
   function ve() {
     const v = xemNao(); if (v != 'khoanh-khac') tatCam();
     for (const k in V) $('v-' + k).hidden = k != v;
-    $('otim').hidden = v == 'khoanh-khac'; document.documentElement.classList.toggle('luot', v == 'khoanh-khac' && !nhap); veCham();
-    document.querySelectorAll('#tabs a').forEach(a => a.hash == '#' + (v == 'gia' ? 'cua-toi' : v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    $('otim').hidden = !['hom-nay', 'mon-an', 'gia'].includes(v); $('dautrang').classList.toggle('gon', $('otim').hidden); document.documentElement.classList.toggle('luot', v == 'khoanh-khac' && !nhap); veCham();
+    document.querySelectorAll('#tabs a').forEach(a => a.hash == '#' + (v == 'gia' ? 'cua-toi' : v == 'chi-tieu' ? 'di-cho' : v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     $('ppl').innerHTML = `${S.n}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9ZM3 21q1-7 9-7t9 7z"/></svg>`; $('ppl').setAttribute('aria-label', c('nguoi', S.n)); $('ppl').title = c('nguoi', S.n); V[v](); veCart();
   }
   function chu() {
@@ -600,7 +666,11 @@
     else if (d.chay || d.cay) { const k = d.chay ? 'chay' : 'cay'; S[k] = S[k] ? 0 : 1; xoaBo(); xong(); }
     else if (d.no) { S.no = S.no.includes(d.no) ? S.no.filter(x => x != d.no) : [...S.no, d.no]; xoaBo(); xong(); }
     else if (d.qg) { const x = S.bqg.includes(d.qg) ? S.bqg.filter(k => k != d.qg) : [...S.bqg, d.qg]; if (x.length == Object.keys(NUOC).length) return bao(c('itnhatnuoc')); S.bqg = x; xoaBo(); xong(); }
-    else if (d.span) { S.span = +d.span; xong(); }
+    else if (d.suagia) { const k = d.suagia; suaGia = suaGia == k ? '' : k; veGio(); suaGia ? $('sg1').select() : $('g1-' + k)?.focus({ preventScroll: true }); }
+    else if (d.giagoc) { const o = { ...S.gia }; delete S.gia[d.giagoc]; suaGia = ''; xong(c('dc_dagoc'), () => S.gia = o); $('g1-' + d.giagoc)?.focus({ preventScroll: true }); }
+    else if (d.muc) { mucChon = d.muc; veMuc(); $('cmuc').querySelector(`[data-muc="${d.muc}"]`).focus({ preventScroll: true }); }
+    else if (d.chi) { const x = S.chi.find(y => y.id == d.chi); if (x) { datForm(x); veChi(); $('cform').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+    else if (d.span) { suaGia = ''; S.span = +d.span; xong(); }
     else if (d.bot || d.them) { const id = d.bot || d.them, o = { ...S.gio }; S.gio[id] = Math.min(15, S.gio[id] + (d.them ? 1 : -1)); if (S.gio[id] < 1) { delete S.gio[id]; xong(c('dabo', ten(M[id])), () => S.gio = o); } else xong(); }
     else if (d.xoa) { const o = [...S.nk]; S.nk.splice(+d.xoa, 1); xong(c('daxoa'), () => S.nk = o); }
     else if (d.sao) { const [i, n] = d.sao.split('-').map(Number); S.nk[i].s = S.nk[i].s == n ? 0 : n; luu(); b.parentNode.querySelectorAll('button').forEach((x, j) => { x.classList.toggle('y', j < S.nk[i].s); x.setAttribute('aria-pressed', j + 1 == S.nk[i].s); }); }
@@ -640,7 +710,16 @@
     else if (d.o) { if (!t.checked && bua(D0, B0).length < 2) { t.checked = true; return bao(c('itnhat')); } S.on[key(D0, B0, d.o)] = t.checked ? 1 : 0; xong(); $('o-' + d.o)?.focus({ preventScroll: true }); }
     else if (d.sw && t.value) { const o = { ...S.sw }; S.sw[key(D0, B0, d.sw)] = t.value; xong(c('dadoi', ten(M[t.value])), () => S.sw = o); }
     else if (d.tick) { if (t.checked) S.tick[d.tick] = 1; else delete S.tick[d.tick]; const id = t.id; luu(); veGio(); $(id)?.focus({ preventScroll: true }); }
-    else if (d.gia) { const v = +t.value.replace(/\D/g, ''); if (v > 0 && v < 1e6 && v != NL[d.gia][2]) S.gia[d.gia] = v; else delete S.gia[d.gia]; t.value = gia1(d.gia); luu(); }
+    else if (d.gia) { datGia(d.gia, docSo(t.value)); t.value = gia1(d.gia); luu(); }
+  });
+  // Ô sửa giá trong giỏ: gõ giá mỗi kg hoặc tiền đã trả đều được, ô kia tự tính theo
+  document.addEventListener('input', e => {
+    const f = e.target.closest('.sg'); if (!f) return; const k = f.dataset.sg, q = f.dataset.a / (NL[k][3] == 'kg' ? 1000 : 1), v = docSo(e.target.value);
+    if (e.target.id == 'sg1') $('sg2').value = v ? Math.round(v * q) : ''; else $('sg1').value = v ? le(v / q) : '';
+  });
+  document.addEventListener('submit', e => {
+    const f = e.target.closest('.sg'); if (!f) return; e.preventDefault(); const k = f.dataset.sg, v = docSo($('sg1').value); if (!v || v >= 1e6) return bao(c('ct_saitien'));
+    const o = { ...S.gia }; datGia(k, v); suaGia = ''; xong(c('dc_dasua', tNL(k)), () => S.gia = o); $('g1-' + k)?.focus({ preventScroll: true });
   });
   document.addEventListener('input', e => { const i = e.target.dataset.ghi; if (i != null && S.nk[i]) { S.nk[i].g = e.target.value; luu(); } });
   chu(); ve(); if (xemNao() == 'khoanh-khac' && docMay('bep-dai-cam')) moCam();

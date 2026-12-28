@@ -16,7 +16,7 @@
 </head>
 <body>
 
-<header class="top"><div class="w">
+<header class="top" id="dautrang"><div class="w">
   <div class="bar">
     <a class="logo" href="#hom-nay"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 13q-3-4 0-8M20 13q-3-4 0-8M27 13q-3-4 0-8" fill="none" stroke="#D7F9FA" stroke-width="2.6" stroke-linecap="round"/><path d="M4 18h32q0 12-9 16H13Q4 30 4 18Z" fill="#EAE7D6"/><path d="M8 22h24" stroke="#5D7B6F" stroke-width="2.4" stroke-linecap="round"/></svg><span data-t="app"></span></a>
     <div class="right"><select id="lang" data-a="ngonngu"><option value="0">Việt</option><option value="1">中文</option><option value="2">EN</option></select><div class="people"><button id="less" data-a="bot">−</button><b id="ppl"></b><button id="more" data-a="them1">+</button></div></div>
@@ -64,15 +64,37 @@
   </section>
 
   <section id="v-di-cho" hidden>
+    <div class="seg dcseg"><a href="#di-cho" data-t="ct_ds" aria-current="page"></a><a href="#chi-tieu" data-t="ct_so"></a></div>
     <h1 data-t="gio"></h1>
     <p class="lb" data-t="muatu"></p>
     <div class="chips" id="span"></div>
     <div id="extra"></div>
+    <div class="tiendo" id="tiendo"><b id="tdchu"></b><b id="tdtien"></b><span class="bar2"><i id="tdbar"></i></span></div>
+    <p class="s gap" id="suanote" data-t="dc_note"></p>
     <div id="buy"></div>
-    <p class="total"><span class="big" id="bsum"></span><small id="bleft"></small></p>
+    <div class="tongcho"><p><span class="big" id="bsum"></span><small id="bleft"></small></p><p class="s" id="bmua"></p><button class="p rong" id="ghiso"></button></div>
     <div class="two"><button class="p" data-copy="0" data-t="chepvi"></button><button data-copy="1" data-t="chephoa"></button><button data-copy="2" data-t="chepanh"></button></div>
     <h2 data-t="cattu"></h2>
     <ul class="tips"><li data-t="t1"></li><li data-t="t2"></li><li data-t="t3"></li><li data-t="t4"></li><li data-t="t5"></li></ul>
+  </section>
+
+  <section id="v-chi-tieu" hidden>
+    <div class="seg dcseg"><a href="#di-cho" data-t="ct_ds"></a><a href="#chi-tieu" data-t="ct_so" aria-current="page"></a></div>
+    <h1 data-t="ct"></h1>
+    <div class="cot2"><div>
+      <div class="hero thang"><div class="herotop"><button id="ctruoc" data-a="ct_truoc">‹</button><h2 id="cthang"></h2><button id="csau" data-a="ct_sau">›</button></div>
+        <p class="big" id="ctong"></p><p id="css"></p>
+        <div class="bar2" id="cthanh" hidden><i></i></div><p class="s" id="cns"></p>
+        <label class="ngansach"><span data-t="ct_ns"></span><span class="tien">NT$<input id="ns" inputmode="numeric" maxlength="9" data-p="ct_nsp"></span></label></div>
+      <form id="cform" class="order"><h2 id="cftieu"></h2>
+        <label class="o"><span data-t="ct_tien"></span><span class="tien to1">NT$<input id="ctien" inputmode="decimal" maxlength="10" autocomplete="off" required></span></label>
+        <div class="chips" id="cmuc"></div>
+        <div class="hai"><label class="o"><span data-t="ct_ngay"></span><input id="cngay" type="date" required></label><label class="o"><span data-t="ct_ghi"></span><input id="cghi" type="text" maxlength="200" data-p="ct_ghip" autocomplete="off"></label></div>
+        <div class="two gap"><button class="p" id="cluu"></button><button type="button" id="cbo" data-t="ct_thoi" hidden></button><button type="button" class="do" id="cxoa" data-t="xoa" hidden></button></div></form>
+    </div><div>
+      <div id="cphan"></div>
+      <h2 data-t="ct_cac"></h2><div id="clist"></div>
+    </div></div>
   </section>
 
   <section id="v-khoanh-khac" hidden>
@@ -104,11 +126,11 @@
     <h1 data-t="cuatoi"></h1>
     <div id="thetk"></div>
     <div class="stats" id="stats"></div>
-    <h2 data-t="maunen"></h2><div class="chips nen" id="nen"></div>
+    <div class="khoi lks"><a class="link" href="#chi-tieu"><span><span data-t="ct"></span><small id="ctthang"></small></span><span aria-hidden="true">›</span></a><a class="link" href="#gia"><span data-t="gianl"></span><span aria-hidden="true">›</span></a></div>
     <h2 data-t="thuonglam"></h2><div id="often"></div>
     <h2 data-t="nhatky"></h2><div id="log"></div>
     <h2 data-t="yeuthich"></h2><div id="fav"></div>
-    <a class="link" href="#gia"><span data-t="gianl"></span><span>›</span></a>
+    <h2 data-t="maunen"></h2><div class="chips nen" id="nen"></div>
     <details class="box gap"><summary data-t="saoluu"></summary>
       <p class="s" id="slnote"></p>
       <div class="two"><button class="p" id="save" data-t="taive"></button><button id="copyall" data-t="chepdl"></button></div>
@@ -145,7 +167,7 @@
 
 <script src="data.js"></script>
 <script src="the-gioi.js"></script>
-<script src="chau-a.js"></script>
+<script src="chau-a.js"></script><script src="viet-dai.js"></script>
 <script src="tieng-hoa.js"></script>
 <script src="tieng-anh.js"></script>
 <script src="anh.js"></script>

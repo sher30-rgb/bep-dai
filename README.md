@@ -2,7 +2,7 @@
 
 **Dùng thử:** https://sher30-rgb.github.io/bep-dai/
 
-App lên thực đơn món Đài Loan và các nước cho gia đình: gợi ý bữa trưa và bữa tối, công thức, giỏ đi chợ tính bằng NT$, nhật ký món đã nấu, tài khoản, kết bạn và gửi ảnh món vừa nấu cho bạn bè. Có tiếng Việt, tiếng Hoa phồn thể và tiếng Anh.
+App lên thực đơn món Đài Loan và các nước cho gia đình: gợi ý bữa trưa và bữa tối, công thức, giỏ đi chợ tính bằng NT$ sửa giá được tại chỗ, sổ chi tiêu theo tháng, nhật ký món đã nấu, tài khoản, kết bạn và gửi ảnh món vừa nấu cho bạn bè. Có tiếng Việt, tiếng Hoa phồn thể và tiếng Anh.
 
 Web tĩnh thuần HTML, CSS, JavaScript. Không cần build. Tài khoản, bạn bè và ảnh chạy trên Supabase của bạn. Chưa nối Supabase thì app vẫn chạy, nhưng dữ liệu chỉ nằm trên từng máy.
 
@@ -44,12 +44,13 @@ Khóa publishable để công khai được, vì luật trong `supabase.sql` ch�
 | `data.js` | Nguyên liệu, giá, gia vị, món Đài Loan |
 | `the-gioi.js` | Món các nước khác |
 | `chau-a.js` | Thêm món Việt, Nhật, Hàn, Đông Nam Á, có sẵn ba thứ tiếng |
+| `viet-dai.js` | Thêm món Việt Nam và Đài Loan |
 | `tieng-hoa.js` | Cách nấu tiếng Hoa và chữ giao diện hai thứ tiếng |
 | `tieng-anh.js` | Toàn bộ phần tiếng Anh |
 | `anh.js` | Danh sách ảnh và nguồn ảnh |
 | `cau-lenh-gemini.md` | Câu lệnh tạo ảnh cho món còn thiếu |
 | `ve.js` | Hình vẽ dự phòng khi không có ảnh |
-| `app.js` | Xếp thực đơn, tính tiền, giỏ hàng, nhật ký, sao lưu |
+| `app.js` | Xếp thực đơn, tính tiền, giỏ hàng, sổ chi tiêu, nhật ký, sao lưu |
 | `cau-hinh.js` | Địa chỉ và khóa công khai của Supabase |
 | `mang.js` | Phần nói chuyện với máy chủ |
 | `supabase.sql` | Bảng, luật riêng tư, kho ảnh. Chạy trong Supabase |
@@ -61,15 +62,15 @@ Khóa publishable để công khai được, vì luật trong `supabase.sql` ch�
 ## Sửa cho nhà mình
 
 - **Đổi màu:** chọn nền ở mục Của tôi, hoặc sửa các biến ở đầu `style.css`.
-- **Đổi giá:** sửa trong app ở mục Giá, hoặc sửa bảng `NL` trong `data.js` để đổi cho mọi người.
+- **Đổi giá:** bấm vào giá trong Đi chợ, vào Của tôi → Giá nguyên liệu, hoặc sửa bảng `NL` trong `data.js` để đổi cho mọi người.
 - **Nước ưu tiên:** chọn ở ô Ưu tiên món trong Hôm nay. Chưa chọn thì app đoán theo ngôn ngữ của máy.
-- **Thêm món:** thêm một mục vào `MON` trong `data.js` hoặc `the-gioi.js`, nhớ có cả bước tiếng Hoa (`h`) và phần tiếng Anh trong `tieng-anh.js`. Lượng tính cho 4 người, ví dụ `dui800` là 800 g đùi gà.
+- **Thêm món:** chép một món trong `viet-dai.js` rồi sửa, mỗi món có đủ ba thứ tiếng (`b` Việt, `h` Hoa, `e` Anh). Lượng tính cho 4 người, ví dụ `dui800` là 800 g đùi gà.
 
 ## Lưu ý
 
 - Giá và calo là số ước chừng.
 - Ảnh tải trực tiếp từ Wikimedia Commons, cần có mạng. Giấy phép của các ảnh này yêu cầu ghi tác giả, nên có trang `nguon-anh.html`, mở từ link nhỏ cuối mục Của tôi. Muốn bỏ link thì thay hết bằng ảnh của bạn.
-- Đã đăng nhập thì nhật ký, yêu thích, giỏ và cài đặt tự lưu vào tài khoản và đồng bộ giữa các máy. Chưa đăng nhập thì chỉ nằm trên máy đang dùng.
+- Đã đăng nhập thì nhật ký, sổ chi tiêu, yêu thích, giỏ và cài đặt tự lưu vào tài khoản và đồng bộ giữa các máy. Chưa đăng nhập thì chỉ nằm trên máy đang dùng.
 - Bộ lọc dựa trên công thức, không thay cho việc đọc nhãn khi có người dị ứng.
 - Ảnh đã gửi nằm trong kho riêng tư, chỉ bạn bè được chọn mới xem được. Bảng ảnh tự cập nhật khi app đang mở, chưa có thông báo đẩy. Máy ảnh chỉ mở được khi web chạy bằng `https`.
 - Có người dùng thật thì bạn là người giữ dữ liệu của họ. Người dùng tự xóa tài khoản được trong app.
