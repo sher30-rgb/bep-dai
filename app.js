@@ -330,6 +330,14 @@
 
   // ---- Trang chi tiết món ----
   const soLe = x => { const w = Math.floor(x), f = { .25: '¼', .5: '½', .75: '¾' }[x - w] || ''; return (w || (f ? '' : '0')) + f; };
+  // Liên kết tìm video trên YouTube theo tên món và ngôn ngữ đang dùng. Không chép hay nhúng video nào, nên không có liên kết chết
+  // Món nước ngoài tìm kèm tên gốc, vì tên tiếng Việt của chúng ít người dùng nên dễ ra nhầm món
+  const timYT = m => {
+    if (m.t == 'x') return ['cách cắt ' + m.ten, m.hoa + ' 切法', 'how to cut ' + m.en][S.nn];
+    const goc = m.en + ('vn tw jp kr th ph'.split(' ').includes(m.qg) ? ' ' + NUOC_EN[m.qg] : '');
+    return [m.qg == 'vn' ? 'cách nấu ' + m.ten : m.qg == 'tw' ? `cách nấu ${m.ten} ${m.hoa}` : 'cách nấu ' + goc, (['vn', 'tw'].includes(m.qg) ? m.hoa : m.hoa + ' ' + m.en) + ' 做法', goc + ' recipe'][S.nn];
+  };
+  const linkYT = m => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(timYT(m));
   function veSheet() {
     const m = dang, l = dong(m.nl, phan), g = tach(m.gv).map(([k, q]) => { q *= phan / 4; return [k, k == 'nuoc' ? sl(Math.max(10, Math.round(q / 10) * 10)) + ' ' + dv('ml') : soLe(Math.max(.25, q < 2 ? Math.round(q * 4) / 4 : Math.round(q * 2) / 2)) + ' ' + dv(GV[k][2])]; });
     const lan = S.nk.filter(x => x.id == m.id).length;
@@ -339,7 +347,7 @@
       <div class="two">${hop(m) && !bua(D0, B0).includes(m) ? `<button data-dua>${c('duavao', c(B0 ? 'toi' : 'trua').toLowerCase(), dm(ngay(D0)))}</button>` : ''}<button data-nau>${c('danaumon')}</button><button data-chup="${m.id}">${c('kk_khoe')}</button></div>
       <h3>${c('nlcho', phan)}</h3><ul>${l.map(x => `<li><span>${tNL(x.k)} <small lang="${LG()}">${tNL(x.k, P())}</small></span><b>${luong(x.k, x.a)}</b></li>`).join('')}</ul>
       ${g.length ? `<h3>${c('giavi')}</h3><ul>${g.map(([a, b]) => `<li><span>${tGV(a)} <small lang="${LG()}">${tGV(a, P())}</small></span><b>${b}</b></li>`).join('')}</ul>` : ''}
-      <h3>${c('cachlam')}</h3><ol>${[m.b, m.h, m.e][S.nn].map(x => `<li>${x}</li>`).join('')}</ol>${phan > 4 && g.length ? `<p class="s">${c('nhieuphan')}</p>` : ''}
+      <h3>${c('cachlam')}</h3><ol>${[m.b, m.h, m.e][S.nn].map(x => `<li>${x}</li>`).join('')}</ol><a class="yt" href="${esc(linkYT(m))}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg><span>${c('yt')}<small>${c('yt_p')}</small></span></a>${phan > 4 && g.length ? `<p class="s">${c('nhieuphan')}</p>` : ''}
       <div class="two"><label class="up">${c(cuaBan[m.id] ? 'doianh' : 'themanh')}<input type="file" id="upanh" accept="image/*"></label>${cuaBan[m.id] ? `<button data-xoaanh>${c('xoaanh')}</button>` : ''}</div></div>`;
     $('qty').textContent = phan; $('add').textContent = `${c(S.gio[m.id] ? 'capnhat' : 'themgio')} · ${nt(tong(l))}`;
   }

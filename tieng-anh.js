@@ -179,3 +179,4 @@ Object.assign(GV_EN, { ruoc: 'Shrimp paste', nghe: 'Turmeric powder', tra: 'Blac
 Object.assign(CHU, { chongay: [' Cho ngày {0}, {1} người.', ' {0}，{1} 人。', ' For {0}, {1} people.'], dc_tiendo: ['Đã mua {0}/{1}', '已買 {0}/{1}', 'Bought {0} of {1}'], ct_nay: ['trong tháng này', '（本月）', 'this month'] });
 Object.assign(NL_EN, { dauga: 'Canned chickpeas', daulang: 'Red lentils', daudo: 'Canned kidney beans', bapngot: 'Canned sweet corn', nui: 'Macaroni', suplo: 'Cauliflower', pita: 'Pita bread' });
 Object.assign(GV_EN, { gm: 'Garam masala', cum: 'Ground cumin', pap: 'Paprika', ore: 'Dried oregano' });
+Object.assign(CHU, { yt: ['Xem video hướng dẫn trên YouTube', '在 YouTube 看教學影片', 'Watch how-to videos on YouTube'], yt_p: ['Video của người khác, cách nấu có thể khác công thức này', '影片由他人製作，做法可能與本食譜不同', 'Made by others, so the method may differ from this recipe'] });
