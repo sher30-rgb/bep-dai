@@ -61,7 +61,7 @@ main{padding-top:16px}
 .c .im{display:grid;place-items:center;background:var(--pic);border-radius:16px;overflow:hidden;aspect-ratio:1.45;margin-bottom:8px}.c:nth-child(even) .im{background:var(--pic2)}
 .c b,.c small{display:block}.c .mt{font-size:14px;color:var(--soft)}.c .mt strong{color:var(--ink)}
 .tag{position:absolute;left:8px;top:8px;background:var(--deep);color:#fff;font-size:13px;font-weight:600;border-radius:8px;padding:3px 8px}
-.heart{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:9px;border:0;background:none}.heart svg{display:block;width:26px;fill:#fff;stroke:var(--deep);stroke-width:2}.heart[aria-pressed=true] svg{fill:var(--deep);stroke:#fff}
+.heart{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:9px;border:0;background:none}.heart svg{display:block;width:26px;fill:#fff;stroke:var(--deep);stroke-width:2}.heart[aria-pressed=true] svg{fill:#E0283A;stroke:#fff}
 .none{padding:32px 0}
 
 /* Nút lọc */
