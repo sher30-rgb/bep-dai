@@ -7,7 +7,7 @@ Toàn bộ ảnh món trong `mon/` được tạo bằng câu lệnh này. Khi t
 3. Đổi tên ảnh thành mã món, ví dụ `canh-bi-dao.jpg`, đưa vào thư mục `mon/`.
 4. Thêm mã món vào `ANH_RIENG` trong `anh.js`.
 
-Mã món là trường `id` trong `data.js`, `the-gioi.js`, `chau-a.js` và `viet-dai.js`.
+Mã món là trường `id` trong `data.js`, `the-gioi.js`, `chau-a.js`, `viet-dai.js` và `them-mon.js`.
 Ảnh do AI tạo chỉ để minh họa, nên giữ phần ghi chú ở `nguon-anh.html`.
 
 ## Câu chung

@@ -47,6 +47,7 @@ main{padding-top:16px}
 #slots input{width:24px;height:24px;accent-color:var(--deep);margin:0}
 #slots .th{width:64px;height:64px;border-radius:14px;padding:0;border:0;overflow:hidden;background:var(--pic)}
 #slots .nm{border:0;background:none;padding:0;text-align:left;font-weight:400;line-height:1.35}#slots .nm b{display:block;font-size:16px}
+#slots .thieu{grid-template-columns:28px minmax(0,1fr) auto;color:var(--soft);font-size:15px}
 #slots .off{grid-template-columns:28px 64px minmax(0,1fr)}#slots .off .th,#slots .off .nm{opacity:.5}
 .sw{position:relative;display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--fill);color:var(--acc);font-weight:700;font-size:15px}.sw select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer}.sw:focus-within{outline:3px solid var(--acc)}
 .sum{padding:14px 0}.sum small,.total small{display:block}

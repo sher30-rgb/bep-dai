@@ -110,10 +110,13 @@
   const dam = m => nhan[m.id].replace(/[^pbgs]/g, '');
   // Nước được ưu tiên: người dùng chọn, chưa chọn thì đoán theo ngôn ngữ của máy. '' là không ưu tiên nước nào
   const doanQue = () => { const l = (navigator.language || '').toLowerCase(), m = { vi: 'vn', ja: 'jp', ko: 'kr', th: 'th', id: 'dna', ms: 'dna', fil: 'ph', tl: 'ph', hi: 'an', it: 'au', fr: 'au', el: 'au' }; return l.startsWith('zh') ? 'tw' : m[l.split('-')[0]] || ''; };
-  const que = () => S.que == '0' ? '' : S.que || doanQue(), queTruoc = l => { const q = que(); return q ? [...l.filter(m => m.qg == q), ...l.filter(m => m.qg != q)] : l; };
-  let tranh = new Set(), bo = null; const xoaBo = () => bo = null;
+  const que = () => { const q = S.que == '0' ? '' : S.que || doanQue(); return S.bqg.includes(q) ? '' : q; }, queTruoc = l => { const q = que(); return q ? [...l.filter(m => m.qg == q), ...l.filter(m => m.qg != q)] : l; };
+  const coChinh = q => MON.filter(m => m.t == 'm' && m.qg == q && hop(m)).length;
+  let tranh = new Set(), vuaCo = new Set(), bo = null; const xoaBo = () => bo = null;
   function xep(D, B) {
-    const nha = que(); if (!bo) bo = { ds: [], cuoi: {}, truoc: [] };
+    // Đã ưu tiên một nước thì chỉ lấy món nước đó, loại nào nước đó chưa có thì để trống. Trái cây dùng chung.
+    // Riêng món chính: nếu kiêng khem làm nước đó không còn món nào thì tạm lấy nước khác, để bữa không trống.
+    const nha = que(), chiNha = nha && coChinh(nha); if (!bo) bo = { ds: [], cuoi: {}, truoc: [] };
     while (bo.ds.length <= D) {
       const x = bo.ds.length, haiBua = [];
       for (const b of [0, 1]) {
@@ -122,8 +125,9 @@
           let hay = -1e9, chon = null;
           MON.forEach((m, j) => {
             if (m.t != t || !hop(m) || S.bqg.includes(m.qg) && t != 'x') return;
+            if (nha && t != 'x' && m.qg != nha && (t != 'm' || chiNha)) return;
             const xa = x - (bo.cuoi[m.id] ?? -40);
-            let d = Math.min(20, xa) * 2.5 - (xa < 1 ? 60 : xa < 2 ? 30 : xa < 4 ? 12 : 0) + rnd(S.seed, x, b, j) * 14 + (m.kd ? 5 : 0) + (m.qg == nha ? (tranh.size ? 60 : t == 'm' ? 42 : 30) : m.qg == 'tw' ? 4 : 0) - (tranh.has(m.id) ? 110 : 0);
+            let d = Math.min(20, xa) * 2.5 - (xa < 1 ? 60 : xa < 2 ? 30 : xa < 4 ? 12 : 0) + rnd(S.seed, x, b, j) * (tranh.size ? 34 : 14) + (m.kd ? 5 : 0) + (m.qg == nha ? (tranh.size ? 60 : t == 'm' ? 42 : 30) : m.qg == 'tw' ? 4 : 0) - (x == D && b == B && tranh.has(m.id) ? (vuaCo.has(m.id) ? 400 : 110) : 0);
             if (t == 'm') {
               d += m.to ? (b ? (m.qg == nha ? -5 : -16) : 6) : 0;
               if (m.ph > 60 && ![0, 6].includes(ngay(x).getDay())) d -= 14;
@@ -193,9 +197,10 @@
     $('meal').innerHTML = nut('bua', 0, !B0, c('trua')) + nut('bua', 1, B0, c('toi'));
     $('tray').innerHTML = `<div class="mam" data-n="${ds.length}">${ds.map((m, i) => `<button data-mon="${m.id}">${anh(m, i ? 500 : 960)}<b>${ten(m)}</b></button>`).join('')}</div>`;
     $('slots').innerHTML = TT.map(t => {
-      const m = o[t], L = c('l_' + t); if (!m) return `<li class="off"><span></span><span></span><span>${c('khonghop', L)}</span></li>`;
+      const m = o[t], L = c('l_' + t), doi = `<span class="sw">${c('doi')}<select id="sw-${t}" data-sw="${t}" aria-label="${c('doi')} ${L}"><option value="">${c('chonkhac')}</option>${queTruoc(MON).filter(x => x.t == t && hop(x) && x != m).map(x => `<option value="${x.id}">${ten(x)} · ${nt(giaMon(x))}</option>`).join('')}</select></span>`;
+      if (!m) return que() && t != 'x' && MON.some(x => x.t == t && hop(x)) ? `<li class="thieu"><span></span><span>${c('q_trong', tNuoc(que()), L.toLowerCase())}</span>${doi}</li>` : `<li class="off"><span></span><span></span><span>${c('khonghop', L)}</span></li>`;
       const v = bat(D0, B0, t);
-      return `<li class="${v ? '' : 'off'}"><input type="checkbox" id="o-${t}" data-o="${t}" ${v ? 'checked' : ''} aria-label="${ten(m)}"><button class="th" data-mon="${m.id}" tabindex="-1" aria-hidden="true">${anh(m, 250)}</button><button class="nm" data-mon="${m.id}"><b>${ten(m)}</b><small class="y1"><span>${L}</span><span>${nt(giaMon(m))}</span><span>${kcal(m)} kcal</span></small></button>${v ? `<span class="sw">${c('doi')}<select id="sw-${t}" data-sw="${t}" aria-label="${c('doi')} ${L}"><option value="">${c('chonkhac')}</option>${queTruoc(MON).filter(x => x.t == t && hop(x) && x != m).map(x => `<option value="${x.id}">${ten(x)} · ${nt(giaMon(x))}</option>`).join('')}</select></span>` : ''}</li>`;
+      return `<li class="${v ? '' : 'off'}"><input type="checkbox" id="o-${t}" data-o="${t}" ${v ? 'checked' : ''} aria-label="${ten(m)}"><button class="th" data-mon="${m.id}" tabindex="-1" aria-hidden="true">${anh(m, 250)}</button><button class="nm" data-mon="${m.id}"><b>${ten(m)}</b><small class="y1"><span>${L}</span><span>${nt(giaMon(m))}</span><span>${kcal(m)} kcal</span></small></button>${v ? doi : ''}</li>`;
     }).join('');
     veThucDon();
     const g = giaBua(D0, B0), ng = iso(ngay(D0)), xongRoi = ds.length && ds.every(m => S.nk.some(x => x.id == m.id && x.ng == ng && x.b == B0));
@@ -631,10 +636,10 @@
   let daQuay = [];
   $('rand').onclick = () => {
     const cu = [{ ...S.sw }, { ...S.on }], hat = S.seed, giu = bo, kia = mon(D0, 1 - B0, 'm')?.id;
-    const it = MON.filter(m => m.t == 'm' && m.qg == que() && hop(m)).length; tranh = new Set([...TT.map(t => mon(D0, B0, t)?.id), ...(it && it < 4 ? [] : [kia, ...daQuay])]); S.seed = 1 + Math.random() * 1e6 | 0; bo = null; const o = xep(D0, B0);
-    S.seed = hat; bo = giu; tranh = new Set(); daQuay = [o.m?.id, ...daQuay].slice(0, Math.min(5, Math.max(1, MON.filter(m => m.t == 'm' && m.qg == que() && hop(m)).length - 3)));
-    TT.forEach(t => { if (o[t]) S.sw[key(D0, B0, t)] = o[t].id; delete S.on[key(D0, B0, t)]; });
-    xong(c('dangau'), () => [S.sw, S.on] = cu);
+    const q = que(), it = coChinh(q), truoc = mon(D0, B0, 'm')?.id; vuaCo = new Set(TT.map(t => mon(D0, B0, t)?.id)); tranh = new Set([...vuaCo, ...(it && it < 4 ? [] : [kia, ...daQuay])]); S.seed = 1 + Math.random() * 1e6 | 0; bo = null; const o = xep(D0, B0);
+    S.seed = hat; bo = giu; tranh = new Set(); vuaCo = new Set(); daQuay = [o.m?.id, ...daQuay].slice(0, Math.min(5, Math.max(1, it - 3)));
+    TT.forEach(t => { if (o[t]) S.sw[key(D0, B0, t)] = o[t].id; else delete S.sw[key(D0, B0, t)]; delete S.on[key(D0, B0, t)]; });
+    xong(q && !it ? c('q_het', tNuoc(q)) : q && o.m?.id == truoc ? c('q_it', tNuoc(q)) : c('dangau'), () => [S.sw, S.on] = cu);
     $('rand').firstElementChild.animate?.([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 450, easing: 'ease-out' });
   };
   $('mix').onclick = () => { const o = [S.seed, S.sw, S.on]; S.seed = 1 + Math.random() * 1e6 | 0; S.sw = {}; S.on = {}; xoaBo(); xong(c('daxao'), () => [S.seed, S.sw, S.on] = o); };
@@ -708,7 +713,7 @@
     const t = e.target, d = t.dataset;
     if (t.id == 'upanh') { if (t.files[0]) themAnh(dang.id, t.files[0]); }
     else if (d.o) { if (!t.checked && bua(D0, B0).length < 2) { t.checked = true; return bao(c('itnhat')); } S.on[key(D0, B0, d.o)] = t.checked ? 1 : 0; xong(); $('o-' + d.o)?.focus({ preventScroll: true }); }
-    else if (d.sw && t.value) { const o = { ...S.sw }; S.sw[key(D0, B0, d.sw)] = t.value; xong(c('dadoi', ten(M[t.value])), () => S.sw = o); }
+    else if (d.sw && t.value) { const o = [{ ...S.sw }, { ...S.on }], k = key(D0, B0, d.sw); if (!mon(D0, B0, d.sw)) S.on[k] = 1; S.sw[k] = t.value; xong(c('dadoi', ten(M[t.value])), () => [S.sw, S.on] = o); }
     else if (d.tick) { if (t.checked) S.tick[d.tick] = 1; else delete S.tick[d.tick]; const id = t.id; luu(); veGio(); $(id)?.focus({ preventScroll: true }); }
     else if (d.gia) { datGia(d.gia, docSo(t.value)); t.value = gia1(d.gia); luu(); }
   });

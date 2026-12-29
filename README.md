@@ -45,6 +45,7 @@ Khóa publishable để công khai được, vì luật trong `supabase.sql` ch�
 | `the-gioi.js` | Món các nước khác |
 | `chau-a.js` | Thêm món Việt, Nhật, Hàn, Đông Nam Á, có sẵn ba thứ tiếng |
 | `viet-dai.js` | Thêm món Việt Nam và Đài Loan |
+| `them-mon.js` | Thêm món Ấn Độ - Trung Đông, Âu, Mỹ - Mexico, Philippines |
 | `tieng-hoa.js` | Cách nấu tiếng Hoa và chữ giao diện hai thứ tiếng |
 | `tieng-anh.js` | Toàn bộ phần tiếng Anh |
 | `anh.js` | Danh sách ảnh và nguồn ảnh |
@@ -64,7 +65,7 @@ Khóa publishable để công khai được, vì luật trong `supabase.sql` ch�
 
 - **Đổi màu:** chọn nền ở mục Của tôi, hoặc sửa các biến ở đầu `style.css`.
 - **Đổi giá:** bấm vào giá trong Đi chợ, vào Của tôi → Giá nguyên liệu, hoặc sửa bảng `NL` trong `data.js` để đổi cho mọi người.
-- **Nước ưu tiên:** chọn ở ô Ưu tiên món trong Hôm nay. Chưa chọn thì app đoán theo ngôn ngữ của máy.
+- **Nước ưu tiên:** chọn ở ô Ưu tiên món trong Hôm nay. Thực đơn và nút Random chỉ lấy món nước đó; loại món nước đó chưa có thì để trống, trái cây dùng chung. Chưa chọn thì app đoán theo ngôn ngữ của máy.
 - **Thêm món:** chép một món trong `viet-dai.js` rồi sửa, mỗi món có đủ ba thứ tiếng (`b` Việt, `h` Hoa, `e` Anh). Lượng tính cho 4 người, ví dụ `dui800` là 800 g đùi gà.
 
 ## Lưu ý

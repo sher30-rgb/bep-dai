@@ -157,7 +157,7 @@ Object.assign(CHU, {
   e_cap: ['Chưa kiểm tra xong người thật. Đợi ô xác minh hiện dấu tích rồi thử lại.', '真人驗證尚未完成，請待驗證打勾後再試。', 'The human check isn’t finished. Wait for the tick and try again.'], e_thu: ['Chưa gửi được thư. Thử lại sau nha.', '信件寄送失敗，請稍後再試。', 'The email could not be sent. Please try again later.']
 });
 Object.assign(CHU, { ngau: ['Random món', '隨機換菜', 'Random dishes'], dangau: ['Đã chọn món mới cho bữa này', '已為這餐換上新菜色', 'New dishes for this meal'], xao: ['Random cả thực đơn', '隨機整份菜單', 'Random menu'] });
-Object.assign(CHU, { q_uutien: ['Ưu tiên món', '優先料理', 'Prefer dishes from'], q_khong: ['Không ưu tiên', '不指定', 'No preference'], q_da: ['Đã ưu tiên món {0}', '已優先安排{0}料理', 'Now showing {0} dishes first'], q_bo: ['Đã bỏ ưu tiên', '已取消優先', 'No country preferred'], q_hang: ['Món {q}', '{q}料理', 'Dishes from {q}'] });
+Object.assign(CHU, { q_uutien: ['Ưu tiên món', '優先料理', 'Prefer dishes from'], q_khong: ['Không ưu tiên', '不指定', 'No preference'], q_da: ['Thực đơn giờ là món {0}', '菜單已換成{0}料理', 'The menu now uses {0} dishes'], q_trong: ['Chưa có {1} của {0}', '目前沒有{0}的{1}', 'No {1} from {0} yet'], q_it: ['Mới có một món chính {0} hợp với bạn', '目前只有一道適合你的{0}主菜', 'Only one main dish from {0} fits you so far'], q_het: ['Không có món chính {0} hợp với phần kiêng của bạn, tạm lấy nước khác', '沒有符合你飲食限制的{0}主菜，先安排其他國家', 'No main dish from {0} fits your diet, so another country is used'], q_bo: ['Đã bỏ ưu tiên', '已取消優先', 'No country preferred'], q_hang: ['Món {q}', '{q}料理', 'Dishes from {q}'] });
 Object.assign(NL_EN, { bosteak: 'Beef steak', chaca: 'Korean fish cake', mien: 'Korean glass noodles', banhgao: 'Korean rice cakes', wakame: 'Dried wakame', botmi: 'Flour', moza: 'Mozzarella', vung: 'Toasted sesame', duduxanh: 'Green papaya', dauque: 'Green beans', rieng: 'Galangal' });
 Object.assign(GV_EN, { bh: 'Korean chili powder', crm: 'Massaman curry paste', lak: 'Laksa paste', bdp: 'Peanut butter' });
 // Sửa giá trong giỏ và sổ chi tiêu
@@ -177,3 +177,5 @@ Object.assign(CHU, {
 Object.assign(NL_EN, { gioheo: 'Pork hock', vit: 'Duck pieces', caphile: 'White fish fillet', banhmi: 'Vietnamese baguette', botgao: 'Rice flour', mientuyen: 'Red thin noodles (misua)', banhbao: 'Gua bao buns', votrung: 'Egg crepe wrappers', thila: 'Dill' });
 Object.assign(GV_EN, { ruoc: 'Shrimp paste', nghe: 'Turmeric powder', tra: 'Black tea leaves' });
 Object.assign(CHU, { chongay: [' Cho ngày {0}, {1} người.', ' {0}，{1} 人。', ' For {0}, {1} people.'], dc_tiendo: ['Đã mua {0}/{1}', '已買 {0}/{1}', 'Bought {0} of {1}'], ct_nay: ['trong tháng này', '（本月）', 'this month'] });
+Object.assign(NL_EN, { dauga: 'Canned chickpeas', daulang: 'Red lentils', daudo: 'Canned kidney beans', bapngot: 'Canned sweet corn', nui: 'Macaroni', suplo: 'Cauliflower', pita: 'Pita bread' });
+Object.assign(GV_EN, { gm: 'Garam masala', cum: 'Ground cumin', pap: 'Paprika', ore: 'Dried oregano' });
