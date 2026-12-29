@@ -386,7 +386,7 @@
     g.fillStyle = '#22302a'; const t = x.mon ? ten(M[x.mon]) : c('app'); vua(t, 52, 800, 980); g.fillText(t, 540, 1112);
     g.fillStyle = '#53635b'; g.font = `500 34px ${F}`; g.fillText((x.mon ? c('app') + ' · ' : '') + lucNao(x.id, 1), 540, 1180);
     const b = await new Promise((r, n) => v.toBlob(b => b ? r(b) : n(), 'image/jpeg', .9));
-    return new File([b], 'bep-dai-' + iso(new Date(x.id)) + '.jpg', { type: 'image/jpeg' });
+    return new File([b], 'love-cooking-' + iso(new Date(x.id)) + '.jpg', { type: 'image/jpeg' });
   }
   let dangXem = null, tam = null, tamUrl = '';
   function moKK(id) {
@@ -646,7 +646,7 @@
 
   // ---- Sao lưu ----
   const goi = () => JSON.stringify({ app: 'bep-dai', luc: nay(), S });
-  $('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([goi()], { type: 'application/json' })); a.download = 'bep-dai-sao-luu-' + nay() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
+  $('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([goi()], { type: 'application/json' })); a.download = 'love-cooking-sao-luu-' + nay() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
   $('copyall').onclick = async () => { try { await navigator.clipboard.writeText(goi()); bao(c('dachepdl')); } catch (e) { bao(c('khongchep')); } };
   const nap = t => { try { const d = JSON.parse(t); if (d?.app != 'bep-dai' || !d.S) throw 0; const cu = S; S = lam(d.S); xoaBo(); D0 = homNay(); chu(); $('paste').value = ''; xong(c('dakhoiphuc'), () => { S = cu; D0 = homNay(); chu(); }); } catch (e) { bao(c('loidl')); } };
   $('load').onclick = () => nap($('paste').value);

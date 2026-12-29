@@ -92,7 +92,7 @@ const MON_EN = {
 for (const m of MON) [m.en, ...m.e] = MON_EN[m.id] || m.e; // chau-a.js để tiếng Anh ngay trong món
 
 const CHU_EN = {
-  app: 'Bếp Đài', nguoi: '{0} people', tim: 'Search dishes, ingredients, 中文', bot: 'One person less', them1: 'One person more',
+  app: 'Love Cooking', nguoi: '{0} people', tim: 'Search dishes, ingredients, 中文', bot: 'One person less', them1: 'One person more',
   homnay: 'Today', monan: 'Dishes', thucdon: 'Menu', dicho: 'Shopping', cuatoi: 'Mine', truoc: 'Previous day', sau: 'Next day', trua: 'Lunch', toi: 'Dinner',
   l_m: 'Main', l_s: 'Soup', l_g: 'Side', l_r: 'Vegetables', l_x: 'Fruit', doi: 'Swap', chonkhac: 'Choose another dish', khonghop: '{0}: nothing matches your preferences',
   moinguoi: '{0} and about {1} kcal per person', tinhcom: ', rice included', muangay: 'Shop for this day', danaubua: 'Cooked this meal', bualuuroi: 'Meal saved',

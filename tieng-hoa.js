@@ -58,7 +58,7 @@ for (const m of MON) m.h ||= BUOC_HOA[m.id];
 const DON_VI = { kg: '公斤', g: '公克', 'quả': '顆', 'miếng': '塊', 'hộp': '盒', 'bó': '把', 'gói': '包', 'tờ': '張', 'lon': '罐', 'cái': '個', 'lát': '片', 'muỗng canh': '大匙', 'muỗng cà phê': '小匙', ml: '毫升' };
 
 const CHU = {
-  app: ['Bếp Đài', '台味廚房'], nguoi: ['{0} người', '{0} 人'], tim: ['Tìm món, nguyên liệu, 中文', '搜尋菜名、食材'], bot: ['Bớt một người', '減少一人'], them1: ['Thêm một người', '增加一人'],
+  app: ['Love Cooking', 'Love Cooking'], nguoi: ['{0} người', '{0} 人'], tim: ['Tìm món, nguyên liệu, 中文', '搜尋菜名、食材'], bot: ['Bớt một người', '減少一人'], them1: ['Thêm một người', '增加一人'],
   homnay: ['Hôm nay', '今天'], monan: ['Món ăn', '料理'], thucdon: ['Thực đơn', '菜單'], dicho: ['Đi chợ', '採買'], cuatoi: ['Của tôi', '我的'],
   truoc: ['Ngày trước', '前一天'], sau: ['Ngày sau', '後一天'], trua: ['Bữa trưa', '午餐'], toi: ['Bữa tối', '晚餐'],
   l_m: ['Món chính', '主菜'], l_s: ['Canh', '湯'], l_g: ['Món phụ', '小菜'], l_r: ['Món rau', '青菜'], l_x: ['Trái cây', '水果'],

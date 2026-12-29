@@ -1,4 +1,4 @@
--- Bếp Đài: cài đặt cơ sở dữ liệu. Dán toàn bộ vào Supabase > SQL Editor rồi bấm Run. Chạy lại nhiều lần được.
+-- Love Cooking: cài đặt cơ sở dữ liệu. Dán toàn bộ vào Supabase > SQL Editor rồi bấm Run. Chạy lại nhiều lần được.
 -- Nguyên tắc: mỗi người chỉ đọc được dữ liệu của mình; ảnh chỉ bạn bè được chọn mới xem được.
 
 create table if not exists public.profiles (
