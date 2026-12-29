@@ -1,12 +1,34 @@
 /* Ảnh món ăn.
 
-   ANH_RIENG: ảnh của bạn (tự chụp hoặc tạo bằng Gemini), ưu tiên hơn ảnh bên dưới.
-   Cách thêm: đưa file lên cùng thư mục, đặt tên theo mã món, ví dụ canh-bi-dao.jpg,
-   rồi thêm mã vào danh sách: const ANH_RIENG = ['canh-bi-dao'];
+   ANH_RIENG: ảnh minh họa tạo bằng Gemini, nằm trong thư mục mon/, ưu tiên hơn ảnh bên dưới.
+   Muốn thay ảnh: đưa ảnh của bạn vào mon/, đặt tên theo mã món, ví dụ mon/canh-bi-dao.jpg,
+   rồi thêm mã món vào danh sách này nếu chưa có.
 
-   ANH: ảnh thật từ Wikimedia Commons, tải trực tiếp từ đó: mã món: [tên file, tác giả, giấy phép].
-   Các giấy phép này yêu cầu ghi nguồn, nên đừng xóa phần nguồn ảnh trong app. */
-const ANH_RIENG = [];
+   ANH: ảnh chụp từ Wikimedia Commons, chỉ dùng cho món chưa có trong ANH_RIENG:
+   mã món: [tên file, tác giả, giấy phép]. Các giấy phép này yêu cầu ghi nguồn. */
+const ANH_RIENG = [
+  'adobo', 'agedashi', 'ba-roi-sot-toi', 'bak-kut-teh', 'banh-hanh', 'banh-mi', 'banh-xeo', 'bap-cai-xao',
+  'bibimbap', 'bo-kho', 'bo-luc-lac', 'bo-sa-te', 'bo-xao-hanh', 'bulgogi', 'bun-bo-hue', 'bun-cha',
+  'bun-rieu', 'bun-xao', 'bun-xao-chay', 'burger', 'ca-chem-hap', 'ca-kho-to', 'ca-mang-ap-chao',
+  'ca-ri-nhat', 'ca-ri-xanh', 'ca-tim-hung-que', 'ca-tim-mo-hanh', 'cai-chua-dai', 'cai-thia-nam', 'cam',
+  'canh-bi-dao', 'canh-ca-chua-trung', 'canh-cai-thit-bam', 'canh-chua', 'canh-chua-cay', 'canh-cu-cai-nam',
+  'canh-ga-kho-qua', 'canh-ga-nam', 'canh-kho-qua-nhoi', 'canh-kho-qua-suon', 'canh-miso', 'canh-ngheu',
+  'canh-rong-bien-trung', 'canh-suon-cu-cai', 'canh-vien-thit', 'carbonara', 'cha-ca', 'cha-gio',
+  'cha-trung-hap', 'chao-ca-mang', 'chao-ga', 'chuoi', 'com-chien-tom', 'com-ga-hai-nam', 'com-ga-xe',
+  'com-hung-que', 'com-tam', 'com-thit-bam', 'cot-let-chien', 'dakgalbi', 'dau-hu-ap-chao', 'dau-hu-kho',
+  'dau-hu-ma-ba', 'dau-hu-nhoi-thit', 'dau-hu-trung-bac', 'dau-kho-dau-phong', 'dua-gop', 'dua-leo-dap',
+  'dudu', 'ga-ba-ly', 'ga-bo-an', 'ga-chien-muoi', 'ga-dau-me', 'ga-kho-gung', 'ga-teriyaki', 'gado-gado',
+  'gia-xao-he', 'goi-cuon', 'goi-ga', 'gomaae', 'gua-bao', 'gyeran-jjim', 'gyudon', 'hau-chien',
+  'heo-cay-han', 'hu-tieu', 'japchae', 'karaage', 'khach-gia-xao', 'kho-qua-trung-muoi', 'kimchi-jjigae',
+  'kongnamul', 'laksa', 'larb-ga', 'lo-vi', 'man', 'massaman', 'mi-bo', 'mi-dan-tu', 'mi-lanh', 'mi-quang',
+  'mi-sot-me', 'mi-y-bo-bam', 'mien-tuyen-hau', 'miyeok-guk', 'moc-nhi-tron', 'muop-ngheu', 'nam-ba-ly',
+  'nasi-goreng', 'oi', 'oi-muchim', 'oyakodon', 'pad-thai', 'pajeon', 'pancit', 'pho-bo', 'ramen-miso',
+  'ratatouille', 'rau-lang-luoc', 'rau-muong-xao', 'rendang', 'salad-hy-lap', 'satay-ga', 'shakshuka',
+  'sinigang', 'som-tam', 'su-tu-dau', 'sui-cao', 'sundubu', 'suon-chua-ngot', 'taco-bo', 'tamagoyaki',
+  'thit-kho-khong-nhuc', 'thit-kho-trung', 'thom', 'tom-kha-ga', 'tom-thom', 'tom-yum', 'tonjiru',
+  'tonkatsu', 'tortang-talong', 'trung-ca-chua', 'trung-cu-cai', 'trung-cuon', 'trung-tra', 'tteokbokki',
+  'vit-ham-gung', 'yakisoba',
+];
 
 const ANH = {
   'ga-ba-ly': ['Sanbeiji.jpg', 'Archon6812', 'CC BY-SA 3.0'],

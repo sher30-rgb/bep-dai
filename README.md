@@ -48,14 +48,15 @@ Khóa publishable để công khai được, vì luật trong `supabase.sql` ch�
 | `tieng-hoa.js` | Cách nấu tiếng Hoa và chữ giao diện hai thứ tiếng |
 | `tieng-anh.js` | Toàn bộ phần tiếng Anh |
 | `anh.js` | Danh sách ảnh và nguồn ảnh |
-| `cau-lenh-gemini.md` | Câu lệnh tạo ảnh cho món còn thiếu |
+| `mon/` | Ảnh món ăn, tên file là mã món |
+| `cau-lenh-gemini.md` | Câu lệnh tạo ảnh cho món mới |
 | `ve.js` | Hình vẽ dự phòng khi không có ảnh |
 | `app.js` | Xếp thực đơn, tính tiền, giỏ hàng, sổ chi tiêu, nhật ký, sao lưu |
 | `cau-hinh.js` | Địa chỉ và khóa công khai của Supabase |
 | `mang.js` | Phần nói chuyện với máy chủ |
 | `supabase.sql` | Bảng, luật riêng tư, kho ảnh. Chạy trong Supabase |
 | `supabase.js` | Thư viện supabase-js, giấy phép MIT |
-| `nguon-anh.html` | Tác giả và giấy phép ảnh |
+| `nguon-anh.html` | Nguồn ảnh: ghi rõ ảnh do AI tạo |
 | `rieng-tu.html` | Chính sách quyền riêng tư ba thứ tiếng |
 | `icon.svg`, `icon-180.png` | Biểu tượng app |
 
@@ -69,7 +70,7 @@ Khóa publishable để công khai được, vì luật trong `supabase.sql` ch�
 ## Lưu ý
 
 - Giá và calo là số ước chừng.
-- Ảnh tải trực tiếp từ Wikimedia Commons, cần có mạng. Giấy phép của các ảnh này yêu cầu ghi tác giả, nên có trang `nguon-anh.html`, mở từ link nhỏ cuối mục Của tôi. Muốn bỏ link thì thay hết bằng ảnh của bạn.
+- Ảnh món ăn nằm trong thư mục `mon/`, là ảnh minh họa tạo bằng AI (Google Gemini), không phải ảnh chụp; trang `nguon-anh.html` ghi rõ điều này. Nếu thêm món mà chưa có ảnh, app dùng ảnh từ Wikimedia Commons khai trong `anh.js`, kèm tác giả và giấy phép ở trang đó.
 - Đã đăng nhập thì nhật ký, sổ chi tiêu, yêu thích, giỏ và cài đặt tự lưu vào tài khoản và đồng bộ giữa các máy. Chưa đăng nhập thì chỉ nằm trên máy đang dùng.
 - Bộ lọc dựa trên công thức, không thay cho việc đọc nhãn khi có người dị ứng.
 - Ảnh đã gửi nằm trong kho riêng tư, chỉ bạn bè được chọn mới xem được. Bảng ảnh tự cập nhật khi app đang mở, chưa có thông báo đẩy. Máy ảnh chỉ mở được khi web chạy bằng `https`.

@@ -81,7 +81,7 @@
   let kho = null; const cuaBan = {};
   const moKho = new Promise(r => { try { const q = indexedDB.open('bep-dai-anh', 2); q.onupgradeneeded = () => { const d = q.result, co = d.objectStoreNames; if (!co.contains('anh')) d.createObjectStore('anh'); if (!co.contains('khoanh')) d.createObjectStore('khoanh', { keyPath: 'id' }); }; q.onsuccess = () => { kho = q.result; kho.onversionchange = () => kho.close(); r(kho); }; q.onerror = () => r(null); } catch (e) { r(null); } });
   moKho.then(db => { if (!db) return; const q = db.transaction('anh').objectStore('anh').openCursor(); q.onsuccess = () => { const x = q.result; if (x) { if (M[x.key]) cuaBan[x.key] = URL.createObjectURL(x.value); x.continue(); } else if (Object.keys(cuaBan).length) ve(); }; });
-  const link = (id, w) => cuaBan[id] || (ANH_RIENG.includes(id) ? id + '.jpg' : ANH[id] ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(ANH[id][0]) + '?width=' + w : '');
+  const link = (id, w) => cuaBan[id] || (ANH_RIENG.includes(id) ? 'mon/' + id + '.jpg' : ANH[id] ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(ANH[id][0]) + '?width=' + w : '');
   const hong = new Set();
   document.addEventListener('error', e => { const i = e.target; if (i.tagName == 'IMG' && i.dataset.h) { if (!i.dataset.l && /^http/.test(i.dataset.h)) { i.dataset.l = 1; i.style.visibility = 'hidden'; i.onload = () => i.style.visibility = ''; setTimeout(() => { if (i.isConnected) i.src = i.dataset.h + '&lai=1'; }, 2500 + Math.random() * 5000); return; } hong.add(i.dataset.h); i.remove(); } }, true);
   const anh = (m, w = 500) => { const u = link(m.id, w); return `<span class="ph">${hinh(m)}${u && !hong.has(u) ? `<img src="${esc(u)}" data-h="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}</span>`; };
@@ -235,7 +235,7 @@
   // Một dòng trong giỏ. Bấm vào giá thì mở ô sửa ngay bên dưới
   function dongMua({ k, a, p }, t) {
     const mo = suaGia == k, d = dv(NL[k][3]);
-    return `<div class="ln mua ${S.tick[t] ? 'roi' : ''}"><input type="checkbox" id="b-${k}" data-tick="${t}" ${S.tick[t] ? 'checked' : ''}><label for="b-${k}">${tNL(k)}<small lang="${LG()}">${tNL(k, P())}</small></label><b>${luong(k, a)}</b><button class="gia ${S.gia[k] != null ? 'minh' : ''}" id="g1-${k}" data-suagia="${k}" aria-expanded="${mo}" aria-label="${c('dc_sua')}: ${tNL(k)}, ${nt(p)}">${nt(p)}<small>${sl(le(gia1(k)))}/${d}</small></button>${mo ? `<form class="sg" data-sg="${k}" data-a="${a}"><label><span>${c('dc_moi', d)}</span><span class="tien">NT$<input id="sg1" inputmode="decimal" maxlength="9" autocomplete="off" value="${le(gia1(k))}"></span></label><label><span>${c('dc_tra', luong(k, a))}</span><span class="tien">NT$<input id="sg2" inputmode="decimal" maxlength="9" autocomplete="off" value="${p}"></span></label><div class="two"><button class="p">${c('kk_luu')}</button>${S.gia[k] != null ? `<button type="button" data-giagoc="${k}">${c('dc_goc', sl(NL[k][2]))}</button>` : ''}</div></form>` : ''}</div>`;
+    return `<div class="ln mua ${S.tick[t] ? 'roi' : ''}"><input type="checkbox" id="b-${k}" data-tick="${t}" ${S.tick[t] ? 'checked' : ''}><label for="b-${k}">${tNL(k)}<small lang="${LG()}">${tNL(k, P())}</small></label><b>${luong(k, a)}</b><button class="gia ${S.gia[k] != null ? 'minh' : ''}" id="g1-${k}" data-suagia="${k}" aria-expanded="${mo}" aria-label="${c('dc_sua')}: ${tNL(k)}, ${nt(p)}">${nt(p)}<small>${sl(le(gia1(k)))}/${d}</small></button>${mo ? `<form class="sg" data-sg="${k}" data-luong="${a}"><label><span>${c('dc_moi', d)}</span><span class="tien">NT$<input id="sg1" inputmode="decimal" maxlength="9" autocomplete="off" value="${le(gia1(k))}"></span></label><label><span>${c('dc_tra', luong(k, a))}</span><span class="tien">NT$<input id="sg2" inputmode="decimal" maxlength="9" autocomplete="off" value="${p}"></span></label><div class="two"><button class="p">${c('kk_luu')}</button>${S.gia[k] != null ? `<button type="button" data-giagoc="${k}">${c('dc_goc', sl(NL[k][2]))}</button>` : ''}</div></form>` : ''}</div>`;
   }
   function veGio() {
     hang = gioHang();
@@ -714,7 +714,7 @@
   });
   // Ô sửa giá trong giỏ: gõ giá mỗi kg hoặc tiền đã trả đều được, ô kia tự tính theo
   document.addEventListener('input', e => {
-    const f = e.target.closest('.sg'); if (!f) return; const k = f.dataset.sg, q = f.dataset.a / (NL[k][3] == 'kg' ? 1000 : 1), v = docSo(e.target.value);
+    const f = e.target.closest('.sg'); if (!f) return; const k = f.dataset.sg, q = f.dataset.luong / (NL[k][3] == 'kg' ? 1000 : 1), v = docSo(e.target.value);
     if (e.target.id == 'sg1') $('sg2').value = v ? Math.round(v * q) : ''; else $('sg1').value = v ? le(v / q) : '';
   });
   document.addEventListener('submit', e => {
